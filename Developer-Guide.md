@@ -207,6 +207,19 @@ DECK_IP=192.168.1.x DECK_USER=deck TARGET=stable make deploy
 
 This runs `make build` first, then calls `scripts/deploy.sh` and SCPs the files to `/home/deck/homebrew/plugins/decky-proton-pulse/` on your Deck.
 
+**To avoid typing `DECK_IP` every time**, set it persistently using one of these approaches:
+
+```bash
+# ~/.deckip — loaded automatically by the Makefile
+echo 'DECK_IP=192.168.1.x' >> ~/.deckip
+
+# or your shell config (loaded for all commands)
+echo 'export DECK_IP=192.168.1.x' >> ~/.zshenv   # zsh
+echo 'export DECK_IP=192.168.1.x' >> ~/.bashrc    # bash
+```
+
+After setting `~/.deckip` or sourcing your shell config, `make deploy` works with no extra arguments.
+
 ### Option 2: Deploy Script directly
 
 ```bash
