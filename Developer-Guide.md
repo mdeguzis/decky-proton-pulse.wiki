@@ -197,12 +197,12 @@ Deploying requires SSH access to your Deck. Enable it on the Deck:
 ### Option 1: Make (recommended)
 
 ```bash
-make deploy DECK_IP=192.168.1.x
+DECK_IP=192.168.1.x make deploy
 ```
 
 Optional overrides:
 ```bash
-make deploy DECK_IP=192.168.1.x DECK_USER=deck TARGET=stable
+DECK_IP=192.168.1.x DECK_USER=deck TARGET=stable make deploy
 ```
 
 This runs `make build` first, then calls `scripts/deploy.sh` and SCPs the files to `/home/deck/homebrew/plugins/decky-proton-pulse/` on your Deck.
