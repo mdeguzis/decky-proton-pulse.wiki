@@ -8,7 +8,8 @@ Decky Proton Pulse is a [Decky Loader](https://github.com/SteamDeckHomebrew/deck
 |------|-------------|
 | [[Developer Guide]] | Full setup, build, and testing workflow |
 | [[On-Device Test Plan]] | Manual test checklist for hardware validation |
-| [[Architecture]] | Code structure, data flow, and design decisions |
+| [[Architecture]] | File-by-file code breakdown and ownership boundaries |
+| [[System Design]] | End-to-end flow diagrams, data ownership split, scoring model |
 | [[Scoring Algorithm]] | How reports are weighted and ranked |
 | [[API Reference]] | Python callables and TypeScript interfaces |
 | [[Phase 1 Status]] | Current implementation status and pending items |

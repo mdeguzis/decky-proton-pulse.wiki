@@ -2,113 +2,239 @@
 
 ## Overview
 
-Decky Proton Pulse is split into a Python backend and a TypeScript/React frontend, following the standard Decky Loader plugin pattern. The boundary between them is strict: Python handles all I/O, TypeScript handles all scoring and UI.
+Proton Pulse follows the standard Decky Loader plugin structure: a Python backend for system I/O, and a TypeScript/React frontend for scoring, UI, and Steam API calls. The boundary between them is explicit — see [System Design](System-Design) for the rationale.
 
 ```
-┌─────────────────────────────────────────────────┐
-│  Steam Client (CEF)                             │
-│  ┌─────────────────┐   ┌──────────────────────┐ │
-│  │  Game Page      │   │  Decky Sidebar       │ │
-│  │  [PP Badge]     │   │  [Check ProtonDB]    │ │
-│  │                 │   │  [Debug toggle]      │ │
-│  └─────────────────┘   │  [Log viewer]        │ │
-│                        └──────────┬───────────┘ │
-│                React/TS           │             │
-│           ┌───────────────────────▼──────┐      │
-│           │   Scoring Engine (TS)        │      │
-│           │   Modal + Badge + LogViewer  │      │
-│           └──────────────┬──────────────┘      │
-│                          │ @decky/api callable  │
-└──────────────────────────┼──────────────────────┘
-                           │
-         ┌─────────────────▼──────────────────┐
-         │  Python Backend (main.py)           │
-         │  - System spec detection            │
-         │  - ProtonDB API fetcher + cache     │
-         │  - File logger → /tmp/pp.log        │
-         │  - Game-running guard               │
-         └─────────────────────────────────────┘
+decky-proton-pulse/
+├── main.py                          # Python backend
+├── src/
+│   ├── index.tsx                    # Plugin entry point
+│   ├── types.ts                     # Shared TypeScript types
+│   ├── components/
+│   │   ├── Modal.tsx                # Full-screen page container
+│   │   ├── ReportCard.tsx           # Individual report display
+│   │   └── tabs/
+│   │       ├── ConfigureTab.tsx     # Fetch, score, apply reports
+│   │       ├── ManageTab.tsx        # Clear options for active game
+│   │       ├── LogsTab.tsx          # Plugin log viewer
+│   │       ├── SettingsTab.tsx      # Debug toggle, preferences
+│   │       └── AboutTab.tsx         # Version info
+│   ├── lib/
+│   │   ├── protondb.ts              # ProtonDB HTTP fetch wrappers
+│   │   ├── scoring.ts               # Report scoring and bucketing
+│   │   ├── settings.ts              # localStorage helpers
+│   │   └── pageState.ts             # Navigation state + CustomEvent
+│   └── patches/
+│       └── gameContextMenu.tsx      # Context menu injection
+└── tests/
+    ├── conftest.py
+    ├── test_logger.py
+    ├── test_system_info.py
+    └── test_plugin.py
 ```
 
-## Ownership Boundaries
+---
 
-| Concern | Owner | Reason |
-|---------|-------|--------|
-| System spec detection (CPU, GPU, RAM, driver) | Python | Requires `/proc`, `lspci`, `uname` — system I/O |
-| ProtonDB HTTP fetching | Python | Network I/O, retry logic, in-memory cache |
-| File logging | Python | Disk I/O |
-| Game-running guard | Python + TypeScript | Defense-in-depth: frontend checks first, backend confirms |
-| Weighted scoring | TypeScript | Pure function, easily unit-tested without Steam runtime |
-| GPU tier bucketing | TypeScript | Pure function, depends on scoring output |
-| All React UI | TypeScript | CEF/React context |
-| Apply launch options | TypeScript | `SteamClient.Apps.SetAppLaunchOptions` is a JavaScript-only CEF API — not callable from Python |
+## File Reference
 
-## Data Flow
+### `main.py`
 
-```
-User focuses game in library
-         │
-         ▼
-routerHook.addPatch fires → extracts appId
-         │
-         ▼
-fetch_protondb_summary(appId) → Python (HTTP GET summary endpoint)
-         │
-         ▼
-Badge updated in sidebar and game page
-         │
-         ▼
-User opens Decky panel → clicks "Check ProtonDB"
-         │
-         ▼
-fetch_protondb_reports(appId) → Python (cache miss: HTTP GET; hit: return cached)
-         │
-         ▼
-scoreReport() on each report → sorted ScoredReport[]
-bucketByGpuTier() → { nvidia: [], amd: [], other: [] }
-         │
-         ▼
-Modal opens with ranked card list (default: user's GPU tier)
-         │
-         ▼
-User selects report → clicks Apply
-         │
-         ▼
-SteamClient.Apps.SetAppLaunchOptions(appId, launchOptionsString)
-(TypeScript only — no Python round-trip)
-         │
-         ▼
-Toast: "Launch options applied for [Game Name]"
-```
+The Python backend. Runs in a separate process managed by Decky Loader; communicates with the TypeScript frontend via `@decky/api`'s `callable()` RPC mechanism.
 
-## Key Design Decisions
+**Callables exposed to the frontend:**
 
-### Why scoring lives in TypeScript
+| Method | Returns | Purpose |
+|---|---|---|
+| `get_system_info()` | `dict` | CPU, RAM, GPU name, GPU vendor, driver version, kernel, distro, custom Proton path |
+| `set_log_level(level)` | `bool` | Sets Python log level; enables/disables the rotating debug log file |
+| `get_log_contents()` | `str` | Last 200 lines of `plugin.log` |
+| `is_game_running()` | `bool` | Checks for a running SteamLaunch process via `pgrep` |
 
-Scoring is a pure function: `(ProtonDBReport, SystemInfo) → ScoredReport`. Keeping it in TypeScript makes it trivially unit-testable with vitest, without mocking any Decky or Steam runtime dependencies.
+**System detection helpers** (called once at startup, results cached in `self._system_info`):
 
-### Why Apply doesn't go through Python
+- `_read_cpu()` — parses `model name` from `/proc/cpuinfo`
+- `_read_ram_gb()` — reads `MemTotal` from `/proc/meminfo`
+- `_read_gpu()` — calls `lspci`, looks for VGA/3D controller lines, returns `(name, vendor)`
+- `_detect_gpu_vendor(string)` — keyword match: nvidia / amd / intel / other
+- `_read_driver_version()` — tries `nvidia-smi` first, falls back to DRM sysfs glob
+- `_read_kernel()` — calls `uname -r`
+- `_read_distro()` — reads `PRETTY_NAME` from `/etc/os-release`
+- `_read_custom_proton()` — scans `~/.steam/root/compatibilitytools.d` for custom Proton installs
 
-`SteamClient.Apps.SetAppLaunchOptions` is a JavaScript API that only exists inside Steam's CEF context. There's no way to call it from Python. The TypeScript frontend calls it directly.
+**Debug logging:**
 
-### Why the in-memory cache lives in Python
+When log level is set to DEBUG, `_enable_debug_log()` adds a second `RotatingFileHandler` (20 MB, 3 rotations) to `decky.logger` writing to `plugin-debug.log` in the same log directory. `_disable_debug_log()` removes it. The standard `plugin.log` is always active via Decky's logger.
 
-Reports are fetched once per `app_id` per session (no disk cache in Phase 1). Caching in Python keeps the network layer isolated from the React component lifecycle — React components may mount/unmount, but the cache persists as long as the plugin is loaded.
+---
 
-## Frontend Component Tree
+### `src/index.tsx`
 
-```
-definePlugin()
-├── routerHook.addPatch('/library/app/:appid')  → updates pendingAppId
-├── addEventListener('game_start')              → updates gameRunning state
-│
-└── Content (sidebar panel)
-    ├── Badge preview (ProtonPulseBadge)
-    ├── ButtonItem "Check ProtonDB"
-    │   └── → showModal(ProtonPulseModal)
-    │           ├── GPU filter tabs
-    │           ├── ReportCard × N (sorted by score)
-    │           └── Apply / Clear / Exit buttons
-    ├── ToggleField "Debug Logs"
-    └── LogViewer (polls get_log_contents every 3s)
-```
+Plugin entry point. Called once by Decky Loader when the plugin loads.
+
+**Does three things:**
+
+1. Registers the full-screen route: `routerHook.addRoute('/proton-pulse', ProtonPulsePage)`
+2. Injects the context menu item: `patchGameContextMenu(LibraryContextMenu)`
+3. Returns the sidebar panel component (`Content`) with a single "Manage Configurations" button
+
+The sidebar button sets `pageState.initialPage = 'manage'` and calls `Router.Navigate('/proton-pulse')`. Context menu navigation (with a specific `appId`) goes through `pageState` and `dispatchNavigate` — see `pageState.ts`.
+
+Cleanup in `onDismount` removes the route and unpatches the context menu.
+
+---
+
+### `src/lib/pageState.ts`
+
+Solves the problem of Steam's router keeping `ProtonPulsePage` mounted between visits, which freezes `useState` initial values.
+
+**Two mechanisms:**
+
+- `pageState` — mutable singleton, read only during the initial mount of `ProtonPulsePage`
+- `dispatchNavigate(payload)` — fires `window.CustomEvent('proton-pulse:navigate', { detail })`, which the mounted component listens for to update React state directly
+
+Any code that navigates to `/proton-pulse` (the sidebar button, the context menu) must write to `pageState` first (for cold mount) and call `dispatchNavigate` (for warm re-entry).
+
+---
+
+### `src/patches/gameContextMenu.tsx`
+
+Injects a "ProtonDB Config" item into Steam's game library context menu. Follows the same approach as decky-steamgriddb.
+
+**How it works:**
+
+1. `LibraryContextMenu` is located at module load time using `fakeRenderComponent` + `findModuleByExport`
+2. `patchGameContextMenu()` uses `afterPatch` to wrap `LibraryContextMenu.prototype.render`
+3. Inside the patch, a nested `afterPatch` on the rendered component's `type.prototype.render` inserts the `MenuItem`
+4. `shouldComponentUpdate` is also patched to remove duplicate items on re-renders
+5. The `appId` is read from `component._owner.pendingProps.overview.appid` (primary) or a `findInTree` walk (fallback for Oct 2025+ Steam client)
+
+When "ProtonDB Config" is selected, it writes `pageState`, calls `dispatchNavigate`, then calls `Navigation.Navigate('/proton-pulse')`.
+
+---
+
+### `src/components/Modal.tsx` — `ProtonPulsePage`
+
+The full-screen page registered at `/proton-pulse`. Wraps everything in a `SidebarNavigation` from `@decky/ui`.
+
+**State managed here:**
+
+- `activePage` — which sidebar tab is shown
+- `appId` / `appName` — the game currently in context (can be null)
+- `sysInfo` — fetched once on mount via `get_system_info` callable
+
+**Navigation event listener** (in `useEffect`): listens for `'proton-pulse:navigate'` CustomEvents and updates all three state values.
+
+**Pages array:**
+
+| Identifier | Title | Visible |
+|---|---|---|
+| `manage-game` | Manage This Game | Only when `appId` is set |
+| *(separator)* | | Only when `appId` is set |
+| `manage` | Manage Configurations | Always |
+| `logs` | Logs | Always |
+| `settings` | Settings | Always |
+| `about` | About | Always |
+
+"Manage This Game" uses `visible: false` (not removed from the array) when there's no game context, so its component state is preserved without remounting.
+
+---
+
+### `src/components/tabs/ConfigureTab.tsx`
+
+The main workflow tab. Shown when a game is selected via the context menu.
+
+**Lifecycle:**
+
+1. On `appId` change, fetches `ProtonDBReport[]` via `getProtonDBReports(appId)` (`fetchNoCors`)
+2. Each report is passed through `scoreReport(report, sysInfo)` to produce a `ScoredReport`
+3. `bucketByGpuTier(scoredReports)` splits into nvidia / amd / other buckets, each sorted by score descending
+4. GPU filter tabs let the user switch buckets; default tab matches the local GPU vendor
+5. Selecting a `ReportCard` enables the Apply button
+6. **Apply**: calls `SteamClient.Apps.SetAppLaunchOptions(appId, launchString)` directly — no Python round-trip
+7. **Clear**: calls `SteamClient.Apps.SetAppLaunchOptions(appId, '')` to wipe options
+
+The game-running guard checks `SteamClient.GameSessions.GetRunningApps()` before applying; if any game is running, it shows a toast and aborts.
+
+---
+
+### `src/components/tabs/ManageTab.tsx`
+
+Shown when reaching the plugin via the sidebar (no game in context), or when a game is selected but the user navigates to this tab.
+
+- With `appId`: shows the game name and a "Clear Launch Options" button
+- Without `appId`: shows instructions to use the context menu
+
+---
+
+### `src/components/tabs/SettingsTab.tsx`
+
+Two toggles, both persisted to `localStorage` via `settings.ts`:
+
+- **Debug Logs** — calls `set_log_level('DEBUG' | 'INFO')` callable, which enables/disables the Python debug log file
+- **Show Badge** — stored in settings, not yet wired to a badge component (Phase 2)
+
+---
+
+### `src/components/tabs/LogsTab.tsx`
+
+Polls `get_log_contents()` callable on an interval and renders the log output. Useful for diagnosing issues without SSH access to the device.
+
+---
+
+### `src/lib/protondb.ts`
+
+Two thin wrappers around `fetchNoCors` from `@decky/api`:
+
+- `getProtonDBSummary(appId)` → `ProtonDBSummary | null` — fetches the summary endpoint (tier, score, total count)
+- `getProtonDBReports(appId)` → `ProtonDBReport[]` — fetches the full reports list
+
+Both return `null` / `[]` on any error and never throw. `fetchNoCors` routes the HTTP request through Decky's backend WebSocket, bypassing CORS and the missing `aiohttp` constraint.
+
+---
+
+### `src/lib/scoring.ts`
+
+Pure functions, no I/O:
+
+- `scoreReport(report, sysInfo)` → `ScoredReport` — computes a numeric score using rating, recency, custom Proton bonus, and GPU vendor match multiplier
+- `bucketByGpuTier(scoredReports)` → `TieredReports` — splits into `{ nvidia, amd, other }`, each sorted descending by score
+
+See [Scoring Algorithm](Scoring-Algorithm) for weight values and rationale. See [System Design](System-Design) for the scoring table.
+
+---
+
+### `src/lib/settings.ts`
+
+Two generic helpers over `localStorage`:
+
+- `getSetting<T>(key, defaultValue)` — returns parsed JSON or `defaultValue` on miss/error
+- `setSetting<T>(key, value)` — stores as JSON under the `proton-pulse:` prefix
+
+Used by `SettingsTab` to persist UI preferences without a Python round-trip.
+
+---
+
+### `src/types.ts`
+
+Single source of truth for all shared TypeScript types:
+
+- `SystemInfo` — shape returned by `get_system_info` callable
+- `ProtonDBReport`, `ProtonDBSummary` — ProtonDB API shapes
+- `ScoredReport` — `ProtonDBReport` extended with `score`, `gpuTier`, `recencyDays`
+- `TieredReports` — bucketed output from `bucketByGpuTier`
+- `GpuVendor`, `GpuTier`, `ProtonRating` — discriminated unions used across the codebase
+
+---
+
+## Ownership Summary
+
+| Concern | File | Why |
+|---|---|---|
+| System spec detection | `main.py` | Needs `/proc`, `lspci`, `uname` |
+| ProtonDB HTTP fetching | `src/lib/protondb.ts` | `fetchNoCors` bypasses CORS; `aiohttp` not available |
+| Report scoring | `src/lib/scoring.ts` | Pure function — testable without Steam runtime |
+| Apply launch options | `src/components/tabs/ConfigureTab.tsx` | `SteamClient` API is CEF JS only |
+| Navigation state | `src/lib/pageState.ts` | Bridges cold mount and warm re-entry |
+| Context menu injection | `src/patches/gameContextMenu.tsx` | Runtime patch on Steam's internal React tree |
+| Settings persistence | `src/lib/settings.ts` | UI prefs don't need Python round-trips |
+| Log access | `main.py` + `src/components/tabs/LogsTab.tsx` | Disk I/O in Python, display in React |

@@ -12,6 +12,7 @@ This page covers everything you need to build, test, and deploy Decky Proton Pul
 - [Deploying to a Steam Deck](#deploying-to-a-steam-deck)
 - [Live Reload & Hot Reload](#live-reload--hot-reload)
 - [Remote CEF Debugging](#remote-cef-debugging)
+- [Log Locations](#log-locations)
 - [Troubleshooting](#troubleshooting)
 
 See [[On-Device Test Plan]] for the full manual test checklist to run after deploying to hardware.
@@ -180,12 +181,6 @@ Expected output: **17 tests passing**.
 
 The `tests/conftest.py` file mocks the `decky` module, which is only available inside the Steam Deck's Decky runtime — this allows pytest to import `main.py` without a real Steam install.
 
-### Running All Tests
-
-```bash
-uv run pytest tests/ -v && pnpm test
-```
-
 ---
 
 ## Deploying to a Steam Deck
@@ -194,8 +189,32 @@ Deploying requires SSH access to your Deck. Enable it on the Deck:
 
 **Desktop mode → System Settings → SSH** (or via Konsole: `sudo systemctl enable --now sshd`)
 
+### SSH Key Setup (recommended — avoids password prompts)
+
+The deploy script uses `sudo` on the Deck to write to the plugins directory. Setting up an SSH key avoids typing your password on every deploy:
+
+```bash
+# Generate a key if you don't have one
+ssh-keygen -t ed25519 -C "decky-dev"
+
+# Copy it to the Deck
+ssh-copy-id deck@192.168.1.x
+```
+
+For passwordless `sudo` on the Deck (standard Steam Deck setup — `deck` user has NOPASSWD by default):
+```bash
+ssh deck@192.168.1.x "sudo grep -i nopasswd /etc/sudoers"
+```
+
+If your Deck has a sudo password set, you'll be prompted during deploy — this is expected.
+
 ### Option 1: Make (recommended)
 
+```bash
+make deploy
+```
+
+Or with an explicit IP:
 ```bash
 DECK_IP=192.168.1.x make deploy
 ```
@@ -205,9 +224,7 @@ Optional overrides:
 DECK_IP=192.168.1.x DECK_USER=deck TARGET=stable make deploy
 ```
 
-This runs `make build` first, then calls `scripts/deploy.sh` and SCPs the files to `/home/deck/homebrew/plugins/decky-proton-pulse/` on your Deck.
-
-**To avoid typing `DECK_IP` every time**, set it persistently using one of these approaches:
+**To avoid typing `DECK_IP` every time**, set it persistently:
 
 ```bash
 # ~/.deckip — just the IP address, loaded automatically by the Makefile
@@ -218,7 +235,10 @@ echo 'export DECK_IP=192.168.1.x' >> ~/.zshenv   # zsh
 echo 'export DECK_IP=192.168.1.x' >> ~/.bashrc    # bash
 ```
 
-After setting `~/.deckip` or sourcing your shell config, `make deploy` works with no extra arguments.
+For a clean build + full test run before deploying:
+```bash
+make build-and-deploy
+```
 
 ### Option 2: Deploy Script directly
 
@@ -228,40 +248,38 @@ bash scripts/deploy.sh --target stable --deck-ip 192.168.1.x
 
 Run `bash scripts/deploy.sh -h` for all options.
 
-After deploying, restart Decky Loader on the Deck:
-```bash
-ssh deck@192.168.1.x "sudo systemctl restart plugin_loader"
-```
-
-Or from the Deck's Decky UI: **Quick Access Menu → Decky → Settings → Reload**.
-
-### Option 2: Manual SCP
+### Option 3: Manual SCP
 
 ```bash
 DECK=192.168.1.x   # set once for this session
 
-pnpm build
+make build
 
-ssh deck@$DECK "mkdir -p /home/deck/homebrew/plugins/decky-proton-pulse/dist"
+scp dist/index.js deck@$DECK:/tmp/
+scp main.py plugin.json package.json deck@$DECK:/tmp/
 
-scp dist/index.js deck@$DECK:/home/deck/homebrew/plugins/decky-proton-pulse/dist/
-scp main.py plugin.json package.json deck@$DECK:/home/deck/homebrew/plugins/decky-proton-pulse/
-
-ssh deck@$DECK "sudo systemctl restart plugin_loader"
+ssh -tt deck@$DECK "sudo mkdir -p /home/deck/homebrew/plugins/decky-proton-pulse/dist && \
+  sudo cp /tmp/index.js /home/deck/homebrew/plugins/decky-proton-pulse/dist/ && \
+  sudo cp /tmp/main.py /tmp/plugin.json /tmp/package.json /home/deck/homebrew/plugins/decky-proton-pulse/"
 ```
 
-### Option 3: VSCode Task
+### Option 4: VSCode Task
 
 With `.vscode/settings.json` configured, use `Ctrl+Shift+B` → **builddeploy**.
 
-### Verifying the Deploy
+### After Deploying
 
-Check that the plugin loaded without errors:
+Restart Decky Loader to load the new version:
 ```bash
-ssh deck@192.168.1.x "journalctl -u plugin_loader -n 50 --no-pager"
+ssh deck@192.168.1.x "sudo systemctl restart plugin_loader"
 ```
 
-Look for `Proton Pulse initializing` in the output.
+Or from the Deck: **Quick Access Menu → Decky → Settings → Reload**.
+
+Verify it loaded:
+```bash
+ssh deck@192.168.1.x "journalctl -u plugin_loader -n 50 --no-pager | grep -i 'proton\|error'"
+```
 
 ---
 
@@ -294,15 +312,14 @@ With `LIVE_RELOAD=1`, redeploying `dist/index.js` triggers an automatic reload �
 
 ### Iterating Quickly
 
-Typical fast iteration loop:
-
 ```bash
 DECK=192.168.1.x   # set once for this session
 
-# On dev machine — edit, rebuild, deploy
-pnpm build && scp dist/index.js deck@$DECK:/home/deck/homebrew/plugins/decky-proton-pulse/dist/
+# Edit, rebuild, push just the frontend
+make build && scp dist/index.js deck@$DECK:/tmp/ && \
+  ssh -tt deck@$DECK "sudo cp /tmp/index.js /home/deck/homebrew/plugins/decky-proton-pulse/dist/"
 
-# On Deck (with LIVE_RELOAD=1) — close plugin panel, wait ~2s for auto-reload
+# Then on the Deck: close plugin panel → auto-reload (with LIVE_RELOAD=1)
 # OR restart manually:
 ssh deck@$DECK "sudo systemctl restart plugin_loader"
 ```
@@ -344,52 +361,117 @@ In the DevTools console:
 - `window.SteamClient.Apps.SetAppLaunchOptions(appId, "")` — test Apply/Clear
 - `window.SteamClient.GameSessions.GetRunningApps()` — test game-running detection
 
-### Viewing Plugin Logs
+---
 
-The Python backend logs to `/tmp/decky-proton-pulse.log`. View live:
+## Log Locations
+
+All relevant log files when debugging on a real Steam Deck:
+
+| Log | Location | How to view |
+|-----|----------|-------------|
+| Plugin app log | `/tmp/decky-proton-pulse.log` | `tail -f /tmp/decky-proton-pulse.log` |
+| Plugin loader service | `journalctl -u plugin_loader` | `journalctl -u plugin_loader -f` |
+| Plugin loader (last 100 lines) | `journalctl -u plugin_loader` | `journalctl -u plugin_loader -n 100 --no-pager` |
+| Steam / CEF | `~/.steam/steam/logs/` | `ls ~/.steam/steam/logs/` |
+| Plugin files on Deck | `/home/deck/homebrew/plugins/decky-proton-pulse/` | `ls -la /home/deck/homebrew/plugins/decky-proton-pulse/` |
+
+### Plugin App Log (most useful for day-to-day debugging)
+
 ```bash
+# Follow live
 ssh deck@192.168.1.x "tail -f /tmp/decky-proton-pulse.log"
+
+# Dump last 50 lines
+ssh deck@192.168.1.x "tail -50 /tmp/decky-proton-pulse.log"
+
+# Search for errors
+ssh deck@192.168.1.x "grep -i 'error\|warn\|exception' /tmp/decky-proton-pulse.log"
 ```
 
-Or enable **Debug Logs** in the Proton Pulse sidebar panel — the log viewer shows the last 200 lines and auto-scrolls.
+The log rotates at 5MB (2 backups: `pp.log.1`, `pp.log.2`). Enable **Debug Logs** in the Proton Pulse sidebar to increase verbosity without restarting.
 
-Plugin loader logs (Python errors, uncaught exceptions):
+### Plugin Loader Log (for import errors, crashes, Python exceptions)
+
 ```bash
+# Follow live
 ssh deck@192.168.1.x "journalctl -u plugin_loader -f"
+
+# Since last boot
+ssh deck@192.168.1.x "journalctl -u plugin_loader -b --no-pager"
+
+# Filter to this plugin only
+ssh deck@192.168.1.x "journalctl -u plugin_loader -b --no-pager | grep -i 'proton\|pulse'"
 ```
+
+### Viewing Logs Without SSH
+
+The **Logs** section in the Proton Pulse sidebar panel shows the last 200 lines of the plugin app log, auto-scrolling to the bottom. Enable **Debug Logs** in the same panel to capture verbose output without leaving the Deck.
 
 ---
 
 ## Troubleshooting
 
-### "Plugin not appearing in Decky"
+### Plugin doesn't appear in Decky after deploy
 
-- Check `journalctl -u plugin_loader -n 50` for import errors in `main.py`
-- Ensure `plugin.json` has `"_root"` in the `flags` array (required for CEF access)
-- Verify `dist/index.js` was built and deployed
+1. Check the plugin loader log for Python import errors:
+   ```bash
+   ssh deck@192.168.1.x "journalctl -u plugin_loader -n 50 --no-pager"
+   ```
+2. Confirm `dist/index.js` was deployed:
+   ```bash
+   ssh deck@192.168.1.x "ls -la /home/deck/homebrew/plugins/decky-proton-pulse/dist/"
+   ```
+3. Ensure `plugin.json` has `"_root"` in the `flags` array — required for CEF access
+4. Try a full restart: `sudo systemctl restart plugin_loader`
 
-### "SteamClient is not defined"
+### "Permission denied" when deploying
 
-`SteamClient` is a CEF global — it only exists inside the Steam Deck's CEF context, not in your dev machine's browser or Node. This is expected. Tests that need to mock it should not test CEF-specific code directly.
+The Decky plugins directory (`/home/deck/homebrew/plugins/`) requires `sudo` to write to. The deploy script handles this by staging files in `/tmp` first, then using `sudo cp`. If it still fails:
 
-### "Check ProtonDB button is disabled / always grayed out"
+```bash
+# Check ownership on the Deck
+ssh deck@192.168.1.x "ls -la /home/deck/homebrew/plugins/"
 
-- The button requires navigating to a game page in the Steam library first (it reads the `appid` from the route)
+# Fix permissions if needed
+ssh -tt deck@192.168.1.x "sudo chown -R deck:deck /home/deck/homebrew/plugins/"
+```
+
+### "sudo: a terminal is required" during deploy
+
+This happens when SSH is called without a TTY. The deploy script uses `ssh -tt` to force TTY allocation. If you're seeing this in a CI environment or custom script, add `-tt` to your SSH command.
+
+### "Check ProtonDB button" is always grayed out
+
+- Navigate to a game's library page first — the button reads the `appid` from the route
+- If on a game page but still grayed out, check `journalctl -u plugin_loader` for JavaScript errors
 - The button also disables while a game is running
 
-### "ProtonDB reports endpoint returns 404"
+### Plugin log not updating / empty log viewer
 
-The full reports endpoint (`/api/v1/reports/app/{id}`) may be rate-limited or temporarily unavailable. The plugin handles this gracefully with a toast. Try a different `app_id` or wait a few minutes.
+- Confirm the log file exists: `ssh deck@192.168.1.x "ls -la /tmp/decky-proton-pulse.log"`
+- If missing, the plugin hasn't run yet — check the plugin loader journal for startup errors
+- The log viewer polls every 3 seconds; it shows "No logs yet." until the file exists
+
+### ProtonDB reports endpoint returns 404
+
+The full reports endpoint (`/api/v1/reports/app/{id}`) may be rate-limited or temporarily unavailable from your network. The plugin handles this gracefully with a toast. Try:
+- A different `app_id` (Elden Ring: `1245620`, Cyberpunk 2077: `1091500`)
+- Running the curl from the Deck itself rather than your dev machine
+- Waiting a few minutes if rate-limited
+
+### Python tests fail with "ModuleNotFoundError: No module named 'decky'"
+
+The `decky` module is only available in the Decky Loader runtime. Run tests via `make test-py` or `uv run pytest` — not bare `python -m pytest` — to use the project's virtual environment which includes the mock.
 
 ### TypeScript build errors after updating `@decky/ui`
 
 ```bash
 pnpm update @decky/ui --latest
-pnpm build
+make build
 ```
 
 Some `SteamClient` sub-APIs (e.g., `GameSessions.GetRunningApps`) have incomplete type stubs in `@decky/ui`. Cast to `any` where necessary — this is a known limitation of the unofficial API.
 
-### Python tests fail with "ModuleNotFoundError: No module named 'decky'"
+### "SteamClient is not defined" in tests or local browser
 
-The `decky` module is only available in the Decky Loader runtime. The `tests/conftest.py` mock handles this for pytest. If you're seeing this error, ensure you're running tests via `uv run pytest` (not bare `python -m pytest`), which uses the project's virtual environment.
+`SteamClient` is a CEF global injected by Steam — it only exists inside the Steam Deck's CEF context. It won't be available in Node (for tests) or a regular browser. This is expected; don't try to test CEF-specific code paths outside of on-device testing.
