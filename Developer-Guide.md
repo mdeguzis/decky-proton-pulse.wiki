@@ -14,6 +14,8 @@ This page covers everything you need to build, test, and deploy Decky Proton Pul
 - [Remote CEF Debugging](#remote-cef-debugging)
 - [Troubleshooting](#troubleshooting)
 
+See [[On-Device Test Plan]] for the full manual test checklist to run after deploying to hardware.
+
 ---
 
 ## Prerequisites
