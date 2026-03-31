@@ -56,18 +56,17 @@ git clone https://github.com/mdeguzis/decky-proton-pulse.git
 cd decky-proton-pulse
 ```
 
-Or use the provided helper script, which checks versions, installs deps, and runs a build:
+Install dependencies and do an initial build:
+
+```bash
+make setup   # pnpm i + uv sync
+make build   # compile frontend → dist/index.js
+```
+
+Or use the helper script if you want version checks for Node/pnpm first:
 
 ```bash
 bash scripts/dev-setup.sh
-```
-
-If you prefer to do it manually:
-
-```bash
-pnpm i          # install JS dependencies
-pnpm build      # compile frontend → dist/index.js
-uv sync         # install Python dependencies (aiohttp, pytest, etc.)
 ```
 
 ### VSCode / VSCodium Setup
@@ -132,10 +131,15 @@ decky-proton-pulse/
 ### Frontend (TypeScript/React)
 
 ```bash
-pnpm build
+make build
 ```
 
 This produces `dist/index.js`. **You must rebuild after every frontend change** — Decky loads the compiled JS, not the source.
+
+To watch for changes during active development:
+```bash
+make watch
+```
 
 If you get library errors, update Decky UI:
 ```bash
@@ -146,33 +150,31 @@ pnpm update @decky/ui --latest
 
 No build step needed — Python files are loaded directly by Decky Loader at runtime.
 
-### Running Everything Together
+### Clean build output
 
 ```bash
-pnpm build && uv run pytest tests/ -v
+make clean   # removes dist/
 ```
 
 ---
 
 ## Running Tests
 
+```bash
+make test       # Python + TypeScript
+make test-py    # Python only  (uv run pytest)
+make test-ts    # TypeScript only  (vitest)
+```
+
 ### TypeScript Tests (vitest)
 
 Tests live in `src/lib/scoring.test.ts` and cover the scoring engine.
-
-```bash
-pnpm test
-```
 
 Expected output: **9 tests passing**.
 
 ### Python Tests (pytest)
 
 Tests live in `tests/` and cover logger, system detection, and ProtonDB fetcher (with mocked HTTP).
-
-```bash
-uv run pytest tests/ -v
-```
 
 Expected output: **17 tests passing**.
 
@@ -192,23 +194,26 @@ Deploying requires SSH access to your Deck. Enable it on the Deck:
 
 **Desktop mode → System Settings → SSH** (or via Konsole: `sudo systemctl enable --now sshd`)
 
-### Option 1: Deploy Script
+### Option 1: Make (recommended)
+
+```bash
+make deploy DECK_IP=192.168.1.x
+```
+
+Optional overrides:
+```bash
+make deploy DECK_IP=192.168.1.x DECK_USER=deck TARGET=stable
+```
+
+This runs `make build` first, then calls `scripts/deploy.sh` and SCPs the files to `/home/deck/homebrew/plugins/decky-proton-pulse/` on your Deck.
+
+### Option 2: Deploy Script directly
 
 ```bash
 bash scripts/deploy.sh --target stable --deck-ip 192.168.1.x
 ```
 
-Run `bash scripts/deploy.sh -h` for all options:
-
-```
-Options:
-  -t, --target    stable|beta|autobuild  (default: stable)
-  -i, --deck-ip   IP address of the Steam Deck
-  -u, --deck-user SSH user on the Deck   (default: deck)
-  -h, --help      Show this help message
-```
-
-This builds the plugin, packages it into a zip, and SCPs the files to `/home/deck/homebrew/plugins/decky-proton-pulse/` on your Deck.
+Run `bash scripts/deploy.sh -h` for all options.
 
 After deploying, restart Decky Loader on the Deck:
 ```bash
