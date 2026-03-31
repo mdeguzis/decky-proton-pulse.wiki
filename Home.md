@@ -1,1 +1,31 @@
-Welcome to the decky-proton-pulse wiki!
+# Decky Proton Pulse — Developer Wiki
+
+Decky Proton Pulse is a [Decky Loader](https://github.com/SteamDeckHomebrew/decky-loader) plugin for the Steam Deck that fetches [ProtonDB](https://www.protondb.com) compatibility reports, scores them against your local system specs, and lets you apply launch options directly via the Steam CEF API.
+
+## Wiki Pages
+
+| Page | Description |
+|------|-------------|
+| [[Developer Guide]] | Full setup, build, and testing workflow |
+| [[Architecture]] | Code structure, data flow, and design decisions |
+| [[Scoring Algorithm]] | How reports are weighted and ranked |
+| [[API Reference]] | Python callables and TypeScript interfaces |
+| [[Phase 1 Status]] | Current implementation status and pending items |
+
+## Quick Start
+
+```bash
+git clone https://github.com/mdeguzis/decky-proton-pulse.git
+cd decky-proton-pulse
+bash scripts/dev-setup.sh
+```
+
+See [[Developer Guide]] for full instructions including deploying to your Steam Deck.
+
+## Project Links
+
+- [GitHub Repository](https://github.com/mdeguzis/decky-proton-pulse)
+- [Decky Loader](https://github.com/SteamDeckHomebrew/decky-loader)
+- [ProtonDB](https://www.protondb.com)
+- [Decky Plugin Template](https://github.com/SteamDeckHomebrew/decky-plugin-template)
+- [Deckbrew Wiki](https://wiki.deckbrew.xyz)
