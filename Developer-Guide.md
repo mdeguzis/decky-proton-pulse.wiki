@@ -193,15 +193,24 @@ Deploying requires SSH access to your Deck. Enable it on the Deck:
 ### Option 1: Deploy Script
 
 ```bash
-export DECK_IP=192.168.1.x
-bash scripts/deploy.sh --target stable
+bash scripts/deploy.sh --target stable --deck-ip 192.168.1.x
+```
+
+Run `bash scripts/deploy.sh -h` for all options:
+
+```
+Options:
+  -t, --target    stable|beta|autobuild  (default: stable)
+  -i, --deck-ip   IP address of the Steam Deck
+  -u, --deck-user SSH user on the Deck   (default: deck)
+  -h, --help      Show this help message
 ```
 
 This builds the plugin, packages it into a zip, and SCPs the files to `/home/deck/homebrew/plugins/decky-proton-pulse/` on your Deck.
 
 After deploying, restart Decky Loader on the Deck:
 ```bash
-ssh deck@$DECK_IP "sudo systemctl restart plugin_loader"
+ssh deck@192.168.1.x "sudo systemctl restart plugin_loader"
 ```
 
 Or from the Deck's Decky UI: **Quick Access Menu → Decky → Settings → Reload**.
@@ -209,14 +218,16 @@ Or from the Deck's Decky UI: **Quick Access Menu → Decky → Settings → Relo
 ### Option 2: Manual SCP
 
 ```bash
+DECK=192.168.1.x   # set once for this session
+
 pnpm build
 
-ssh deck@$DECK_IP "mkdir -p /home/deck/homebrew/plugins/decky-proton-pulse/dist"
+ssh deck@$DECK "mkdir -p /home/deck/homebrew/plugins/decky-proton-pulse/dist"
 
-scp dist/index.js deck@$DECK_IP:/home/deck/homebrew/plugins/decky-proton-pulse/dist/
-scp main.py plugin.json package.json deck@$DECK_IP:/home/deck/homebrew/plugins/decky-proton-pulse/
+scp dist/index.js deck@$DECK:/home/deck/homebrew/plugins/decky-proton-pulse/dist/
+scp main.py plugin.json package.json deck@$DECK:/home/deck/homebrew/plugins/decky-proton-pulse/
 
-ssh deck@$DECK_IP "sudo systemctl restart plugin_loader"
+ssh deck@$DECK "sudo systemctl restart plugin_loader"
 ```
 
 ### Option 3: VSCode Task
@@ -227,7 +238,7 @@ With `.vscode/settings.json` configured, use `Ctrl+Shift+B` → **builddeploy**.
 
 Check that the plugin loaded without errors:
 ```bash
-ssh deck@$DECK_IP "journalctl -u plugin_loader -n 50 --no-pager"
+ssh deck@192.168.1.x "journalctl -u plugin_loader -n 50 --no-pager"
 ```
 
 Look for `Proton Pulse initializing` in the output.
@@ -266,12 +277,14 @@ With `LIVE_RELOAD=1`, redeploying `dist/index.js` triggers an automatic reload �
 Typical fast iteration loop:
 
 ```bash
+DECK=192.168.1.x   # set once for this session
+
 # On dev machine — edit, rebuild, deploy
-pnpm build && scp dist/index.js deck@$DECK_IP:/home/deck/homebrew/plugins/decky-proton-pulse/dist/
+pnpm build && scp dist/index.js deck@$DECK:/home/deck/homebrew/plugins/decky-proton-pulse/dist/
 
 # On Deck (with LIVE_RELOAD=1) — close plugin panel, wait ~2s for auto-reload
 # OR restart manually:
-ssh deck@$DECK_IP "sudo systemctl restart plugin_loader"
+ssh deck@$DECK "sudo systemctl restart plugin_loader"
 ```
 
 ---
@@ -287,19 +300,19 @@ Decky Settings → Enable "Allow Remote CEF Debugging"
 
 **Via SSH (manual):**
 ```bash
-ssh deck@$DECK_IP "touch ~/.steam/steam/.cef-enable-remote-debugging"
+ssh deck@192.168.1.x "touch ~/.steam/steam/.cef-enable-remote-debugging"
 # Restart Steam for it to take effect
-ssh deck@$DECK_IP "sudo systemctl restart steam"
+ssh deck@192.168.1.x "sudo systemctl restart steam"
 ```
 
 ### Access DevTools
 
 Open a Chromium-based browser on your dev machine and navigate to:
 ```
-http://<DECK_IP>:8081
+http://192.168.1.x:8081
 ```
 
-Or use `chrome://inspect` → Configure → add `<DECK_IP>:8081`.
+Or use `chrome://inspect` → Configure → add `192.168.1.x:8081`.
 
 You'll see a list of CEF pages. Find the Steam page and click **inspect**.
 
@@ -315,14 +328,14 @@ In the DevTools console:
 
 The Python backend logs to `/tmp/decky-proton-pulse.log`. View live:
 ```bash
-ssh deck@$DECK_IP "tail -f /tmp/decky-proton-pulse.log"
+ssh deck@192.168.1.x "tail -f /tmp/decky-proton-pulse.log"
 ```
 
 Or enable **Debug Logs** in the Proton Pulse sidebar panel — the log viewer shows the last 200 lines and auto-scrolls.
 
 Plugin loader logs (Python errors, uncaught exceptions):
 ```bash
-ssh deck@$DECK_IP "journalctl -u plugin_loader -f"
+ssh deck@192.168.1.x "journalctl -u plugin_loader -f"
 ```
 
 ---
