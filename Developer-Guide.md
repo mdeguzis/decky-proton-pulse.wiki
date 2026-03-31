@@ -210,8 +210,8 @@ This runs `make build` first, then calls `scripts/deploy.sh` and SCPs the files 
 **To avoid typing `DECK_IP` every time**, set it persistently using one of these approaches:
 
 ```bash
-# ~/.deckip — loaded automatically by the Makefile
-echo 'DECK_IP=192.168.1.x' >> ~/.deckip
+# ~/.deckip — just the IP address, loaded automatically by the Makefile
+echo '192.168.1.x' > ~/.deckip
 
 # or your shell config (loaded for all commands)
 echo 'export DECK_IP=192.168.1.x' >> ~/.zshenv   # zsh
