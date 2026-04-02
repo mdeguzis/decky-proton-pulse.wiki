@@ -60,7 +60,7 @@ cd decky-proton-pulse
 Install dependencies and do an initial build:
 
 ```bash
-make setup   # pnpm i + uv sync
+make setup   # pnpm i + uv sync --group dev
 make build   # compile frontend → dist/index.js
 ```
 
@@ -117,7 +117,7 @@ decky-proton-pulse/
 │   └── test_protondb.py
 ├── scripts/
 │   ├── dev-setup.sh        # One-command dev environment setup
-│   └── deploy.sh           # Package + SCP deploy to Steam Deck
+│   └── deploy.sh           # Package + rsync deploy to Steam Deck
 ├── dist/                   # Built output (generated, not committed)
 ├── plugin.json             # Decky plugin manifest
 └── package.json
@@ -163,7 +163,7 @@ make clean   # removes dist/
 
 ```bash
 make test       # Python + TypeScript
-make test-py    # Python only  (uv run pytest)
+make test-py    # Python only  (uv run --group dev python -m pytest)
 make test-ts    # TypeScript only  (vitest)
 ```
 
@@ -191,7 +191,7 @@ Deploying requires SSH access to your Deck. Enable it on the Deck:
 
 ### SSH Key Setup (recommended — avoids password prompts)
 
-The deploy script uses `sudo` on the Deck to write to the plugins directory. Setting up an SSH key avoids typing your password on every deploy:
+The deploy script uses `rsync` over SSH, but the destination on the Deck stays root-owned. Setting up an SSH key avoids password prompts for the SSH connection itself:
 
 ```bash
 # Generate a key if you don't have one
@@ -201,12 +201,20 @@ ssh-keygen -t ed25519 -C "decky-dev"
 ssh-copy-id deck@192.168.1.x
 ```
 
-For passwordless `sudo` on the Deck (standard Steam Deck setup — `deck` user has NOPASSWD by default):
+To keep `/home/deck/homebrew/plugins/decky-proton-pulse/` root-owned and still allow passwordless deploys and reloads, add a narrow sudoers rule on the Deck:
 ```bash
-ssh deck@192.168.1.x "sudo grep -i nopasswd /etc/sudoers"
+cat <<'EOF' | sudo tee /etc/sudoers.d/zz-decky-proton-pulse
+deck ALL=(root) NOPASSWD: /usr/bin/mkdir, /usr/bin/rsync, /usr/bin/systemctl
+EOF
+sudo chmod 440 /etc/sudoers.d/zz-decky-proton-pulse
+sudo visudo -cf /etc/sudoers
 ```
 
-If your Deck has a sudo password set, you'll be prompted during deploy — this is expected.
+After that, verify:
+```bash
+ssh deck@192.168.1.x "sudo -n mkdir -p /home/deck/homebrew/plugins/decky-proton-pulse"
+ssh deck@192.168.1.x "sudo -n systemctl restart plugin_loader"
+```
 
 ### Option 1: Make (recommended)
 
@@ -248,19 +256,17 @@ bash scripts/deploy.sh --target stable --deck-ip 192.168.1.x
 
 Run `bash scripts/deploy.sh -h` for all options.
 
-### Option 3: Manual SCP
+### Option 3: Manual rsync
 
 ```bash
 DECK=192.168.1.x   # set once for this session
 
 make build
 
-scp dist/index.js deck@$DECK:/tmp/
-scp main.py plugin.json package.json deck@$DECK:/tmp/
-
-ssh -tt deck@$DECK "sudo mkdir -p /home/deck/homebrew/plugins/decky-proton-pulse/dist && \
-  sudo cp /tmp/index.js /home/deck/homebrew/plugins/decky-proton-pulse/dist/ && \
-  sudo cp /tmp/main.py /tmp/plugin.json /tmp/package.json /home/deck/homebrew/plugins/decky-proton-pulse/"
+ssh deck@$DECK "sudo -n mkdir -p /home/deck/homebrew/plugins/decky-proton-pulse/dist"
+rsync -az --delete --chown=root:root --rsync-path="sudo -n rsync" \
+  dist/index.js main.py plugin.json package.json README.md LICENSE \
+  deck@$DECK:/home/deck/homebrew/plugins/decky-proton-pulse/
 ```
 
 ### Option 4: VSCode Task
@@ -316,8 +322,10 @@ With `LIVE_RELOAD=1`, redeploying `dist/index.js` triggers an automatic reload �
 DECK=192.168.1.x   # set once for this session
 
 # Edit, rebuild, push just the frontend
-make build && scp dist/index.js deck@$DECK:/tmp/ && \
-  ssh -tt deck@$DECK "sudo cp /tmp/index.js /home/deck/homebrew/plugins/decky-proton-pulse/dist/"
+make build && \
+  ssh deck@$DECK "sudo -n mkdir -p /home/deck/homebrew/plugins/decky-proton-pulse/dist" && \
+  rsync -az --chown=root:root --rsync-path="sudo -n rsync" \
+    dist/index.js deck@$DECK:/home/deck/homebrew/plugins/decky-proton-pulse/dist/
 
 # Then on the Deck: close plugin panel → auto-reload (with LIVE_RELOAD=1)
 # OR restart manually:
@@ -426,19 +434,26 @@ The **Logs** section in the Proton Pulse sidebar panel shows the last 200 lines 
 
 ### "Permission denied" when deploying
 
-The Decky plugins directory (`/home/deck/homebrew/plugins/`) requires `sudo` to write to. The deploy script handles this by staging files in `/tmp` first, then using `sudo cp`. If it still fails:
+The deploy flow uses `rsync` with remote `sudo` so the plugin directory can stay root-owned. If it still fails, the usual cause is that the passwordless sudo rule for `mkdir`/`rsync` is missing or not matching:
 
 ```bash
-# Check ownership on the Deck
-ssh deck@192.168.1.x "ls -la /home/deck/homebrew/plugins/"
+# Check the sudoers file on the Deck
+ssh deck@192.168.1.x "sudo cat /etc/sudoers.d/zz-decky-proton-pulse"
+ssh deck@192.168.1.x "sudo visudo -cf /etc/sudoers"
 
-# Fix permissions if needed
-ssh -tt deck@192.168.1.x "sudo chown -R deck:deck /home/deck/homebrew/plugins/"
+# Confirm the non-interactive commands work
+ssh deck@192.168.1.x "sudo -n mkdir -p /home/deck/homebrew/plugins/decky-proton-pulse"
+ssh deck@192.168.1.x "sudo -n systemctl restart plugin_loader"
 ```
 
-### "sudo: a terminal is required" during deploy
+### `make deploy-reload` still asks for a sudo password
 
-This happens when SSH is called without a TTY. The deploy script uses `ssh -tt` to force TTY allocation. If you're seeing this in a CI environment or custom script, add `-tt` to your SSH command.
+If SSH works but `make deploy-reload` still prompts, test the non-interactive sudo commands manually. If either of these asks for a password, the Deck's sudoers rule is missing or not being matched:
+
+```bash
+ssh deck@192.168.1.x "sudo -n mkdir -p /home/deck/homebrew/plugins/decky-proton-pulse"
+ssh deck@192.168.1.x "sudo -n systemctl restart plugin_loader"
+```
 
 ### "Check ProtonDB button" is always grayed out
 
@@ -461,7 +476,7 @@ The full reports endpoint (`/api/v1/reports/app/{id}`) may be rate-limited or te
 
 ### Python tests fail with "ModuleNotFoundError: No module named 'decky'"
 
-The `decky` module is only available in the Decky Loader runtime. Run tests via `make test-py` or `uv run pytest` — not bare `python -m pytest` — to use the project's virtual environment which includes the mock.
+The `decky` module is only available in the Decky Loader runtime. Run tests via `make test-py` or `uv run --group dev python -m pytest` so the project environment and test dependencies are active.
 
 ### TypeScript build errors after updating `@decky/ui`
 

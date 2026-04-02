@@ -183,12 +183,37 @@ Polls `get_log_contents()` callable on an interval and renders the log output. U
 
 ### `src/lib/protondb.ts`
 
-Two thin wrappers around `fetchNoCors` from `@decky/api`:
+Primary ProtonDB data-source logic and diagnostics.
 
-- `getProtonDBSummary(appId)` → `ProtonDBSummary | null` — fetches the summary endpoint (tier, score, total count)
-- `getProtonDBReports(appId)` → `ProtonDBReport[]` — fetches the full reports list
+Main responsibilities:
 
-Both return `null` / `[]` on any error and never throw. `fetchNoCors` routes the HTTP request through Decky's backend WebSocket, bypassing CORS and the missing `aiohttp` constraint.
+- `getProtonDBSummary(appId)` → `ProtonDBSummary | null`
+- `getProtonDBReports(appId)` → `CdnReport[]`
+- `getProtonDBReportsWithDiagnostics(appId)` → `{ reports, diagnostics }`
+- `getVotes(appId)` / `getVotesWithDiagnostics(appId)`
+- `postUpvote(...)`
+
+Lookup order for reports:
+
+1. Proton Pulse mirror
+   - `data/{appId}/index.json`
+   - `data/{appId}/{year}.json`
+2. ProtonDB live detailed reports
+   - fetch `/data/counts.json`
+   - compute ProtonDB's hashed live report path
+   - fetch `/data/reports/all-devices/app/{hash}.json`
+3. ProtonDB live summary
+   - `/api/v1/reports/summaries/{appId}.json`
+
+This means the plugin is now:
+
+- mirror-first for speed and stable normalization
+- live-detailed second when the mirror misses
+- live-summary last as proof-of-existence when cards still cannot be built
+
+`fetchNoCors` routes the HTTP request through Decky's backend WebSocket, bypassing CORS and the missing `aiohttp` constraint.
+
+For the operational details, current known cases, and logging interpretation, see [[ProtonDB Data Resolution]].
 
 ---
 
@@ -219,8 +244,8 @@ Used by `SettingsTab` to persist UI preferences without a Python round-trip.
 Single source of truth for all shared TypeScript types:
 
 - `SystemInfo` — shape returned by `get_system_info` callable
-- `ProtonDBReport`, `ProtonDBSummary` — ProtonDB API shapes
-- `ScoredReport` — `ProtonDBReport` extended with `score`, `gpuTier`, `recencyDays`
+- `CdnReport`, `ProtonDBSummary` — normalized report card shape and summary API shape
+- `ScoredReport` — `CdnReport` extended with `score`, `gpuTier`, `recencyDays`
 - `TieredReports` — bucketed output from `bucketByGpuTier`
 - `GpuVendor`, `GpuTier`, `ProtonRating` — discriminated unions used across the codebase
 

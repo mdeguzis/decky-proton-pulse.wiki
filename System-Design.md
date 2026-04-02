@@ -27,22 +27,28 @@ flowchart TD
     D --> E[Router.Navigate to /proton-pulse]
     E --> F[ProtonPulsePage mounts or\nreceives navigate event if already mounted]
     F --> G[Manage This Game tab\nactivated with appId + appName]
-    G --> H[ConfigureTab fetches reports\nvia fetchNoCors to ProtonDB API]
-    H --> I{HTTP 200?}
-    I -- No --> J[Empty state shown]
-    I -- Yes --> K[scoreReport called on\neach ProtonDBReport]
-    K --> L[bucketByGpuTier splits into\nnvidia / amd / other buckets]
-    L --> M[Active GPU vendor tab\nshown by default]
-    M --> N([User browses ranked\nReportCards])
-    N --> O{User selects\na report?}
-    O -- No --> N
-    O -- Yes --> P[Report highlighted,\nApply button enabled]
-    P --> Q{Apply clicked?}
-    Q -- No --> N
-    Q -- Yes --> R{Game running?}
-    R -- Yes --> S[Toast: Quit your game first]
-    R -- No --> T[SteamClient.Apps.SetAppLaunchOptions\ncalled directly in CEF]
-    T --> U([Toast: Launch options applied])
+    G --> H[ConfigureTab starts ProtonDB lookup\nvia fetchNoCors]
+    H --> I{Mirror index/year files\nreturn report rows?}
+    I -- Yes --> K[Use mirror reports]
+    I -- No --> L[Fetch ProtonDB counts.json\nand hashed live detailed report file]
+    L --> M{Live detailed reports\nreturn usable rows?}
+    M -- Yes --> N[Normalize live reports\ninto CdnReport shape]
+    M -- No --> O[Fetch live summary only\nfor diagnostics and truth-check]
+    O --> P[Empty state with diagnostics]
+    K --> Q[scoreReport called on\neach CdnReport]
+    N --> Q
+    Q --> R[bucketByGpuTier splits into\nnvidia / amd / other buckets]
+    R --> S[Active GPU vendor tab\nshown by default]
+    S --> T([User browses ranked\nReportCards])
+    T --> U{User selects\na report?}
+    U -- No --> T
+    U -- Yes --> V[Report highlighted,\nApply button enabled]
+    V --> W{Apply clicked?}
+    W -- No --> T
+    W -- Yes --> X{Game running?}
+    X -- Yes --> Y[Toast: Quit your game first]
+    X -- No --> AA[SteamClient.Apps.SetAppLaunchOptions\ncalled directly in CEF]
+    AA --> AB([Toast: Launch options applied])
 ```
 
 ---
@@ -81,7 +87,7 @@ flowchart TD
     end
 
     subgraph Lib ["Shared Libraries"]
-        H[protondb.ts\nfetchNoCors wrappers]
+        H[protondb.ts\nmirror + live-detailed + summary fallback]
         I[scoring.ts\nscoreReport + bucketByGpuTier]
         J[settings.ts\nlocalStorage helpers]
         K[pageState.ts\nnavigation state + CustomEvent]
@@ -117,11 +123,31 @@ The boundary between Python and TypeScript is strict and intentional.
 | Concern | Owner | Why |
 |---|---|---|
 | System spec detection | Python | Needs `/proc`, `lspci`, `uname` — unavailable in CEF JS |
-| ProtonDB HTTP fetching | TypeScript (`fetchNoCors`) | `aiohttp` is not bundled in the Decky plugin Python env; `fetchNoCors` proxies through Decky's WebSocket |
+| ProtonDB HTTP fetching | TypeScript (`fetchNoCors`) | `fetchNoCors` handles mirror lookup, ProtonDB live detailed fallback, and live summary fallback through Decky's WebSocket proxy |
 | Scoring and ranking | TypeScript | Pure function — trivially unit-testable without any Steam runtime |
 | Applying launch options | TypeScript | `SteamClient.Apps.SetAppLaunchOptions` is a CEF JavaScript-only API |
 | Log file access | Python | Disk I/O, log rotation |
 | Settings persistence | TypeScript (`localStorage`) | UI preferences don't need Python round-trips |
+
+---
+
+## ProtonDB Lookup Strategy
+
+The report lookup path is intentionally layered:
+
+1. Proton Pulse mirror
+2. ProtonDB live detailed reports
+3. ProtonDB live summary
+
+Why this order:
+
+- the mirror is the fastest and already normalized to the plugin's preferred report shape
+- live detailed fallback covers valid games that are missing from the mirror
+- live summary is the final truth-check when detailed rows still cannot be built
+
+This avoids the old failure mode where a game clearly had reports on ProtonDB but the plugin could only say "No reports found."
+
+For the current operational details, confirmed examples like Horizon `2561580`, and the exact diagnostics fields, see [[ProtonDB Data Resolution]].
 
 ---
 
