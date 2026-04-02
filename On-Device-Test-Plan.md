@@ -27,12 +27,14 @@ See [[Developer Guide]] for how to deploy to your Deck and enable CEF debugging.
 - CEF remote debugging enabled (Decky Settings → Allow Remote CEF Debugging)
 - At least one game in your library with ProtonDB reports (e.g. Elden Ring, app ID 1245620)
 - SSH access to the Deck for log inspection
+- Note whether the Steam client is on stable or beta before starting the run
 
 ---
 
 ## 1. Deployment Verification
 
 - [ ] Plugin appears in the Decky sidebar (lightning bolt icon visible)
+- [ ] Record Steam client channel: stable / beta
 - [ ] No errors in plugin loader journal:
   ```bash
   ssh deck@192.168.1.x "journalctl -u plugin_loader -n 50 --no-pager | grep -i 'proton pulse\|error\|exception'"
@@ -103,6 +105,9 @@ See [[Developer Guide]] for how to deploy to your Deck and enable CEF debugging.
 - [ ] Selecting a card via checkbox deselects any previously selected card (radio behavior)
 - [ ] "Exit" closes the modal with no changes
 - [ ] Modal shows "No reports found for this game." for a game with no reports (and no crash)
+- [ ] `Manage This Game` does not crash on Steam beta
+- [ ] `Manage This Game` does not crash on Steam stable
+- [ ] If beta and stable behave differently, capture both a screenshot and synced logs
 
 ---
 
@@ -161,6 +166,17 @@ Steam Library → right-click game → Properties → General → Launch Options
 - [ ] Badge shows `? No Data`
 - [ ] Clicking "Check ProtonDB ▶" shows toast: "No ProtonDB reports found for this game."
 - [ ] No crash or unhandled error
+
+### Steam beta / stable compatibility
+
+- [ ] Re-run the same game flow on Steam beta when available
+- [ ] Re-run the same game flow on Steam stable when available
+- [ ] Note whether any crash is reproducible only on one channel
+- [ ] If behavior differs, document which UI surface breaks:
+  - Decky sidebar panel
+  - `Manage This Game`
+  - Logs tab
+  - Settings / About
 
 ### Apply failure
 
@@ -237,6 +253,7 @@ Check each field against `ProtonDBReport` in `src/types.ts`:
 
 **Tester:**
 **Date:**
+**Steam client channel:**
 **Deck OS version:**
 **Decky Loader version:**
 **Plugin version:**
