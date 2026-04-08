@@ -13,6 +13,8 @@ Decky Proton Pulse is a [Decky Loader](https://github.com/SteamDeckHomebrew/deck
 | [[Scoring Algorithm]] | How reports are weighted and ranked |
 | [[API Reference]] | Python callables and TypeScript interfaces |
 | [[ProtonDB Data Resolution]] | Current findings on app ID resolution, mirror misses, and live ProtonDB fallback |
+| [[Data Cache and Metrics]] | Local data caching, startup prefetch, and performance instrumentation |
+| [[UI Screenshot Gallery]] | Grouped visual references for key plugin interface areas |
 | [[Phase 1 Status]] | Current implementation status and pending items |
 
 ## Quick Start

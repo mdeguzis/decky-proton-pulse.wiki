@@ -20,7 +20,10 @@ decky-proton-pulse/
 │   │       ├── SettingsTab.tsx      # Debug toggle, preferences
 │   │       └── AboutTab.tsx         # Version info
 │   ├── lib/
-│   │   ├── protondb.ts              # ProtonDB HTTP fetch wrappers
+│   │   ├── cache.ts                 # Local data cache (in-memory + localStorage)
+│   │   ├── metrics.ts               # Performance metrics collection
+│   │   ├── prefetch.ts              # Startup game data prefetch
+│   │   ├── protondb.ts              # ProtonDB HTTP fetch wrappers (cache-aware)
 │   │   ├── scoring.ts               # Report scoring and bucketing
 │   │   ├── settings.ts              # localStorage helpers
 │   │   └── pageState.ts             # Navigation state + CustomEvent
