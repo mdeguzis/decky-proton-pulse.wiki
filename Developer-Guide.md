@@ -117,10 +117,13 @@ decky-proton-pulse/
 │   └── test_protondb.py
 ├── scripts/
 │   ├── dev-setup.sh        # One-command dev environment setup
-│   └── deploy.sh           # Package + rsync deploy to Steam Deck
+│   ├── deploy.sh           # Package + rsync deploy to Steam Deck
+│   └── sync-version.mjs    # Sync VERSION into package.json + pyproject.toml
 ├── dist/                   # Built output (generated, not committed)
+├── VERSION                 # Single source of truth for plugin version
 ├── plugin.json             # Decky plugin manifest
-└── package.json
+├── package.json            # Node metadata; version is synced from VERSION
+└── pyproject.toml          # Python metadata; version is synced from VERSION
 ```
 
 **Architecture boundary:** Python owns all I/O (system detection, HTTP, logging). TypeScript owns all scoring, UI, and the Apply action (which calls `SteamClient.Apps.SetAppLaunchOptions` directly — it's a CEF-only JavaScript API).
@@ -128,6 +131,27 @@ decky-proton-pulse/
 ---
 
 ## Building the Plugin
+
+### Versioning
+
+Proton Pulse now keeps its release version in one place:
+
+- `VERSION`
+
+The normal developer flow reads from that file and syncs the value into the metadata Decky and Python tooling still expect:
+
+- `package.json`
+- `pyproject.toml`
+
+That sync runs automatically during the usual commands:
+
+- `pnpm run sync-version`
+- `make check-translations`
+- `pnpm build`
+- `make build`
+- `scripts/deploy.sh`
+
+If you need to bump the plugin version, edit `VERSION` and then run a normal build or deploy command. You should not hand-edit the version fields in `package.json` or `pyproject.toml`.
 
 ### Frontend (TypeScript/React)
 

@@ -193,9 +193,6 @@ Main responsibilities:
 - `getProtonDBSummary(appId)` → `ProtonDBSummary | null`
 - `getProtonDBReports(appId)` → `CdnReport[]`
 - `getProtonDBReportsWithDiagnostics(appId)` → `{ reports, diagnostics }`
-- `getVotes(appId)` / `getVotesWithDiagnostics(appId)`
-- `postUpvote(...)`
-
 Lookup order for reports:
 
 1. Proton Pulse mirror
@@ -217,6 +214,21 @@ This means the plugin is now:
 `fetchNoCors` routes the HTTP request through Decky's backend WebSocket, bypassing CORS and the missing `aiohttp` constraint.
 
 For the operational details, current known cases, and logging interpretation, see [[ProtonDB Data Resolution]].
+
+---
+
+### `src/lib/voting.ts`
+
+Supabase-backed report voting.
+
+Main responsibilities:
+
+- fetch aggregate vote totals from `report_vote_totals`
+- fetch the current user's existing vote from `report_votes`
+- submit first-time votes
+- patch an existing vote when the user switches between upvote and downvote
+
+The client uses a public Supabase publishable key. Security comes from Supabase grants and RLS, not from hiding the key in the frontend. See [[Supabase Voting]] for the live schema and setup.
 
 ---
 

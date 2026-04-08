@@ -1,11 +1,11 @@
 # Decky UI Learnings
 
-Working notes from Proton Pulse's on-device Steam Deck UI iteration. This page is intentionally practical: it captures what actually behaved well or poorly in the real Decky/Steam environment, especially for `Manage This Game`.
+Working notes from Proton Pulse's on-device Steam Deck UI iteration. This page is meant to stay practical. It records what actually worked, what broke, and what looked off in the real Decky/Steam environment, especially around `Manage This Game`.
 
 ## Main Takeaways
 
 - Prefer a single flat right-side content surface over nested rounded panels.
-- Treat Decky focus as a first-class systems problem, not just a styling problem.
+- Treat Decky focus as a real systems problem, not just a styling problem.
 - Remove hidden content from layout when showing overlays. Fading it out is not enough.
 - Keep only real interactive elements focusable. Container focus produces large, ugly highlight blocks.
 - Tight toolbar layouts should avoid Decky `DropdownItem` when horizontal space is constrained.
@@ -13,7 +13,7 @@ Working notes from Proton Pulse's on-device Steam Deck UI iteration. This page i
 
 ## Flat Surfaces Beat Nested Cards
 
-The most consistent lesson from comparing Proton Pulse to Wine Cellar is that Steam/Decky UI looks cleaner when the right pane behaves like one continuous sheet.
+The clearest lesson from comparing Proton Pulse to Wine Cellar is that Steam/Decky UI looks better when the right pane behaves like one continuous sheet.
 
 Patterns that worked better:
 
@@ -39,7 +39,7 @@ Practical result:
 
 ## Focus Behavior Is the Hard Part
 
-Decky focus behavior can feel acceptable in desktop-style React code while still breaking badly on a real Deck.
+Decky focus behavior can look fine in desktop-style React code and still fall apart on a real Deck.
 
 Observed problems:
 
@@ -65,7 +65,7 @@ What did not help enough on its own:
 
 ## Hidden Content Must Leave Layout
 
-One major source of broken scrolling and ghost focus was leaving the card list in layout while the detail overlay was open.
+One big source of broken scrolling and ghost focus was leaving the card list in layout while the detail overlay was open.
 
 Bad pattern:
 
@@ -100,7 +100,7 @@ Requirements for a useful detail scroll pane:
 
 ## Tight Horizontal Toolbars
 
-Decky `DropdownItem` looked reasonable in isolation but became hard to control in a compact horizontal toolbar.
+Decky `DropdownItem` looked fine on its own but became awkward in a compact horizontal toolbar.
 
 Issues:
 
@@ -117,7 +117,7 @@ Better pattern:
 
 ## Detail Rows Should Read Like Rows
 
-The detail page improved once `Game`, `Launch Preview`, and `Current Launch Options` stopped behaving like independent mini-cards and started behaving like structured rows.
+The detail page got better once `Game`, `Launch Preview`, and `Current Launch Options` stopped acting like separate mini-cards and started reading like structured rows.
 
 Better:
 
@@ -149,7 +149,7 @@ This means:
 
 ## Background/Color Matching
 
-Even small differences in dark shades make a right pane look inset rather than maximized.
+Even small differences in dark shades can make the right pane look inset instead of fully open.
 
 Practical lesson:
 
@@ -165,7 +165,7 @@ If the user can still see a "panel" inside the page, there is probably still:
 
 ## Settings Tab Lessons
 
-The Settings page also looked better when it moved away from stacked rounded cards and toward flatter sections.
+The Settings page also looked better once it moved away from stacked rounded cards and toward flatter sections.
 
 Observed issues:
 
@@ -181,7 +181,7 @@ Helpful adjustments:
 
 ## Proton Tooling Lessons
 
-The Settings UI itself was not the only source of failure. On-device logs showed that release fetching was failing independently of layout.
+The Settings UI was not the only problem. On-device logs showed release fetching was failing separately from layout.
 
 Important findings:
 
@@ -203,5 +203,4 @@ Implication:
 - Assume Steam focus will do the wrong thing unless explicitly guided.
 - Test horizontal toolbars on the real Deck early.
 - Use logs to confirm whether a "scroll problem" is actually a sizing/layout problem.
-- Keep a screenshot history during iteration. The Deck often reveals issues that are not obvious in source or desktop assumptions.
-
+- Keep a screenshot history during iteration. The Deck reveals issues that are easy to miss in source or on desktop.

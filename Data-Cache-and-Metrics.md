@@ -4,7 +4,7 @@ Local data caching and perf instrumentation for the Proton Pulse Decky plugin.
 
 ## Overview
 
-The plugin fetches ProtonDB report data, summaries, and votes from the CDN (GitHub Pages) and live ProtonDB API. Without caching, every game view triggers multiple HTTP requests. The cache system stores fetched data locally so repeated views are instant, and the metrics system tracks timing data for profiling bottlenecks.
+The plugin fetches ProtonDB report data and summaries from the CDN and live ProtonDB API, and fetches vote totals from Supabase. Without caching, every game view triggers multiple HTTP requests. The cache system stores fetched data locally so repeated views are instant, and the metrics system tracks timing data for profiling bottlenecks.
 
 ## Architecture
 
@@ -76,7 +76,7 @@ interface CacheEntry {
   appId: string;
   reports: CdnReport[];
   summary: ProtonDBSummary | null;
-  votes: Record<string, number>;
+  votes: Record<string, { upvotes: number; downvotes: number }>;
   cachedAt: number;       // when data was fetched
   lastAccessedAt: number; // for LRU
   source: 'cdn' | 'live-summary' | 'prefetch';
@@ -100,7 +100,7 @@ On plugin startup (5s delay to let Steam settle):
 2. Filter to games played in the last 30 days, sorted by most recent first
 3. Skip games already in cache (from localStorage persistence)
 4. Fetch up to 50 games with concurrency=3 and 200ms throttle between batches
-5. Each game fetches: CDN index + year files, ProtonDB summary, votes
+5. Each game fetches: CDN index + year files, ProtonDB summary, and live vote totals
 
 ## Performance Metrics
 

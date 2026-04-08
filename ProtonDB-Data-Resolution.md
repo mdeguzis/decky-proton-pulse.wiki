@@ -1,22 +1,22 @@
 # ProtonDB Data Resolution
 
-Current reference for how Proton Pulse resolves a game, chooses a ProtonDB data source, and explains failures in logs and UI.
+Reference for how Proton Pulse resolves a game, chooses a ProtonDB data source, and explains failures in logs and UI.
 
 ## Executive Summary
 
-There were two separate classes of problems behind "No ProtonDB reports found for this game."
+There were two separate problems behind "No ProtonDB reports found for this game."
 
 1. Steam context resolution could surface an unexpected app ID.
 2. Even when the app ID was correct, the Proton Pulse mirror could still be missing that game.
 
-The current state is much clearer now:
+The current picture is much clearer now:
 
 - `2561580` is the correct ProtonDB / Steam app for the Horizon remaster case.
 - the Proton Pulse mirror can still miss valid games
 - ProtonDB live summary can confirm that reports exist
 - ProtonDB live detailed reports can now be fetched as a real fallback
 
-That means the plugin no longer stops at "summary exists but no cards" for mirror-miss games that also have live detailed ProtonDB data.
+That means the plugin no longer gets stuck at "summary exists but no cards" for mirror-miss games that still have live detailed ProtonDB data.
 
 ---
 
@@ -63,7 +63,6 @@ Primary mirror URLs:
 
 - `https://mdeguzis.github.io/proton-pulse-data/data/{appId}/index.json`
 - `https://mdeguzis.github.io/proton-pulse-data/data/{appId}/{year}.json`
-- `https://mdeguzis.github.io/proton-pulse-data/data/{appId}/votes.json`
 
 If this path succeeds:
 
@@ -80,7 +79,7 @@ If the mirror:
 - returns an empty index
 - or yields zero report rows after year fetches
 
-then Proton Pulse now falls back to ProtonDB's live detailed report data.
+then Proton Pulse falls back to ProtonDB's live detailed report data.
 
 Live detailed lookup flow:
 
@@ -114,7 +113,7 @@ If this path succeeds:
 - we know ProtonDB has report activity for the app
 - but there are still no detailed card rows available from either the mirror or live detailed endpoint
 
-This is now the true last-resort fallback, not the main fallback.
+This is now the real last-resort fallback, not the main fallback.
 
 ---
 
@@ -203,7 +202,7 @@ Conclusion:
 
 ## What We Learned From SteamGridDB
 
-SteamGridDB was useful as a reference for context-menu injection, but it did not solve the ProtonDB data problem.
+SteamGridDB was useful as a reference for context-menu injection, but it did not solve the ProtonDB data problem for us.
 
 Relevant files in SteamGridDB:
 
