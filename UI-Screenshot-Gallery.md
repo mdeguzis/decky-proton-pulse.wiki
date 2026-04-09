@@ -10,7 +10,7 @@ About page with project summary and project links.
 
 ![About Tab](assets/screenshots/about/tab.png)
 
-- Captured: `2026-04-09T01:30:22Z`
+- Captured: `2026-04-09T02:15:27Z`
 - Key: `about/tab`
 
 ## Compatibility Tools
@@ -21,7 +21,7 @@ Compatibility tools picker focused on Proton release selection.
 
 ![Compatibility Tools Release Picker](assets/screenshots/compatibility-tools/release-picker.png)
 
-- Captured: `2026-04-09T01:30:04Z`
+- Captured: `2026-04-09T02:15:03Z`
 - Key: `compatibility-tools/release-picker`
 
 ### Compatibility Tools Tab
@@ -30,7 +30,7 @@ Compatibility tools screen showing discovered Proton versions and actions.
 
 ![Compatibility Tools Tab](assets/screenshots/compatibility-tools/tab.png)
 
-- Captured: `2026-04-09T01:30:01Z`
+- Captured: `2026-04-09T02:14:59Z`
 - Key: `compatibility-tools/tab`
 
 ## Issue Reporting
@@ -41,7 +41,7 @@ About page with the issue template selector opened for choosing the report type.
 
 ![Issue Reporting Template Selector](assets/screenshots/issue-reporting/template-selector.png)
 
-- Captured: `2026-04-09T02:09:15Z`
+- Captured: `2026-04-09T02:15:23Z`
 - Key: `issue-reporting/template-selector`
 
 ### Issue Reporting Category Menu
@@ -61,7 +61,7 @@ Log viewer modal with scrolling content and actions visible.
 
 ![Logs Viewer](assets/screenshots/logs/tab.png)
 
-- Captured: `2026-04-09T02:06:02Z`
+- Captured: `2026-04-09T02:15:07Z`
 - Key: `logs/tab`
 
 ## Manage Configurations
@@ -72,7 +72,7 @@ Manage Configurations screen with profile controls and launch option toggles.
 
 ![Manage Configurations Default](assets/screenshots/manage-configurations/default.png)
 
-- Captured: `2026-04-09T01:29:58Z`
+- Captured: `2026-04-09T02:14:55Z`
 - Key: `manage-configurations/default`
 
 ## Manage Game
@@ -83,7 +83,7 @@ Edit modal used to change RAM, notes, and other report-derived launch settings.
 
 ![Manage Game Edit Modal](assets/screenshots/manage-game/edit-modal.png)
 
-- Captured: `2026-04-09T01:29:55Z`
+- Captured: `2026-04-09T02:14:51Z`
 - Key: `manage-game/edit-modal`
 
 ### Manage Game Hardware Compare
@@ -92,7 +92,7 @@ Side-by-side comparison between the report hardware and our current system.
 
 ![Manage Game Hardware Compare](assets/screenshots/manage-game/hardware-compare.png)
 
-- Captured: `2026-04-09T01:29:52Z`
+- Captured: `2026-04-09T02:14:47Z`
 - Key: `manage-game/hardware-compare`
 
 ### Manage Game Report Detail
@@ -101,7 +101,7 @@ Manage Game detail view showing the selected report preview and actions.
 
 ![Manage Game Report Detail](assets/screenshots/manage-game/report-detail.png)
 
-- Captured: `2026-04-09T01:29:49Z`
+- Captured: `2026-04-09T02:14:43Z`
 - Key: `manage-game/report-detail`
 
 ### Manage Game Default
@@ -110,7 +110,7 @@ Default loaded Manage Game view for a supported library title.
 
 ![Manage Game Default](assets/screenshots/manage-game/default.png)
 
-- Captured: `2026-04-09T01:29:46Z`
+- Captured: `2026-04-09T02:14:39Z`
 - Key: `manage-game/default`
 
 ### Manage Game Report Action Menu
@@ -130,7 +130,7 @@ Settings flow while changing the plugin language and verifying translated UI.
 
 ![Settings Language Selector](assets/screenshots/settings/language-selector.png)
 
-- Captured: `2026-04-09T02:09:11Z`
+- Captured: `2026-04-09T02:15:19Z`
 - Key: `settings/language-selector`
 
 ### Cache Manager Modal
@@ -139,7 +139,7 @@ Cache manager modal used to inspect and clear plugin cache state.
 
 ![Cache Manager Modal](assets/screenshots/settings/cache-manager-modal.png)
 
-- Captured: `2026-04-09T01:30:12Z`
+- Captured: `2026-04-09T02:15:15Z`
 - Key: `settings/cache-manager-modal`
 
 ### Settings General
@@ -148,5 +148,5 @@ Main settings page showing the general configuration controls.
 
 ![Settings General](assets/screenshots/settings/general.png)
 
-- Captured: `2026-04-09T01:30:09Z`
+- Captured: `2026-04-09T02:15:11Z`
 - Key: `settings/general`
