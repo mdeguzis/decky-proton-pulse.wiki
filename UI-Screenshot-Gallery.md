@@ -8,7 +8,7 @@ Generated from the local screenshot catalog. Screenshots are grouped by interfac
 
 About page with project summary and project links.
 
-![About Tab](assets/screenshots/about/tab-2026-04-09T01-30-22Z.png)
+![About Tab](assets/screenshots/about/tab.png)
 
 - Captured: `2026-04-09T01:30:22Z`
 - Key: `about/tab`
@@ -19,7 +19,7 @@ About page with project summary and project links.
 
 Compatibility tools picker focused on Proton release selection.
 
-![Compatibility Tools Release Picker](assets/screenshots/compatibility-tools/release-picker-2026-04-09T01-30-04Z.png)
+![Compatibility Tools Release Picker](assets/screenshots/compatibility-tools/release-picker.png)
 
 - Captured: `2026-04-09T01:30:04Z`
 - Key: `compatibility-tools/release-picker`
@@ -28,7 +28,7 @@ Compatibility tools picker focused on Proton release selection.
 
 Compatibility tools screen showing discovered Proton versions and actions.
 
-![Compatibility Tools Tab](assets/screenshots/compatibility-tools/tab-2026-04-09T01-30-01Z.png)
+![Compatibility Tools Tab](assets/screenshots/compatibility-tools/tab.png)
 
 - Captured: `2026-04-09T01:30:01Z`
 - Key: `compatibility-tools/tab`
@@ -39,7 +39,7 @@ Compatibility tools screen showing discovered Proton versions and actions.
 
 About page with the issue template selector opened for choosing the report type.
 
-![Issue Reporting Template Selector](assets/screenshots/issue-reporting/template-selector-2026-04-09T01-30-18Z.png)
+![Issue Reporting Template Selector](assets/screenshots/issue-reporting/template-selector.png)
 
 - Captured: `2026-04-09T01:30:18Z`
 - Key: `issue-reporting/template-selector`
@@ -48,7 +48,7 @@ About page with the issue template selector opened for choosing the report type.
 
 Issue reporting menu used to choose the kind of problem being reported.
 
-![Issue Reporting Category Menu](assets/screenshots/issue-reporting/category-menu-2026-04-09T00-44-16Z.png)
+![Issue Reporting Category Menu](assets/screenshots/issue-reporting/category-menu.png)
 
 - Captured: `2026-04-09T00:44:16Z`
 - Key: `issue-reporting/category-menu`
@@ -59,7 +59,7 @@ Issue reporting menu used to choose the kind of problem being reported.
 
 Log viewer modal with scrolling content and actions visible.
 
-![Logs Viewer](assets/screenshots/logs/tab-2026-04-09T01-30-06Z.png)
+![Logs Viewer](assets/screenshots/logs/tab.png)
 
 - Captured: `2026-04-09T01:30:06Z`
 - Key: `logs/tab`
@@ -70,7 +70,7 @@ Log viewer modal with scrolling content and actions visible.
 
 Manage Configurations screen with profile controls and launch option toggles.
 
-![Manage Configurations Default](assets/screenshots/manage-configurations/default-2026-04-09T01-29-58Z.png)
+![Manage Configurations Default](assets/screenshots/manage-configurations/default.png)
 
 - Captured: `2026-04-09T01:29:58Z`
 - Key: `manage-configurations/default`
@@ -81,7 +81,7 @@ Manage Configurations screen with profile controls and launch option toggles.
 
 Edit modal used to change RAM, notes, and other report-derived launch settings.
 
-![Manage Game Edit Modal](assets/screenshots/manage-game/edit-modal-2026-04-09T01-29-55Z.png)
+![Manage Game Edit Modal](assets/screenshots/manage-game/edit-modal.png)
 
 - Captured: `2026-04-09T01:29:55Z`
 - Key: `manage-game/edit-modal`
@@ -90,7 +90,7 @@ Edit modal used to change RAM, notes, and other report-derived launch settings.
 
 Side-by-side comparison between the report hardware and our current system.
 
-![Manage Game Hardware Compare](assets/screenshots/manage-game/hardware-compare-2026-04-09T01-29-52Z.png)
+![Manage Game Hardware Compare](assets/screenshots/manage-game/hardware-compare.png)
 
 - Captured: `2026-04-09T01:29:52Z`
 - Key: `manage-game/hardware-compare`
@@ -99,7 +99,7 @@ Side-by-side comparison between the report hardware and our current system.
 
 Manage Game detail view showing the selected report preview and actions.
 
-![Manage Game Report Detail](assets/screenshots/manage-game/report-detail-2026-04-09T01-29-49Z.png)
+![Manage Game Report Detail](assets/screenshots/manage-game/report-detail.png)
 
 - Captured: `2026-04-09T01:29:49Z`
 - Key: `manage-game/report-detail`
@@ -108,7 +108,7 @@ Manage Game detail view showing the selected report preview and actions.
 
 Default loaded Manage Game view for a supported library title.
 
-![Manage Game Default](assets/screenshots/manage-game/default-2026-04-09T01-29-46Z.png)
+![Manage Game Default](assets/screenshots/manage-game/default.png)
 
 - Captured: `2026-04-09T01:29:46Z`
 - Key: `manage-game/default`
@@ -117,7 +117,7 @@ Default loaded Manage Game view for a supported library title.
 
 Action menu for the selected report with edit, submit, and clear actions.
 
-![Manage Game Report Action Menu](assets/screenshots/manage-game/report-action-menu-2026-04-09T00-43-53Z.png)
+![Manage Game Report Action Menu](assets/screenshots/manage-game/report-action-menu.png)
 
 - Captured: `2026-04-09T00:43:53Z`
 - Key: `manage-game/report-action-menu`
@@ -128,7 +128,7 @@ Action menu for the selected report with edit, submit, and clear actions.
 
 Settings flow while changing the plugin language and verifying translated UI.
 
-![Settings Language Selector](assets/screenshots/settings/language-selector-2026-04-09T01-30-15Z.png)
+![Settings Language Selector](assets/screenshots/settings/language-selector.png)
 
 - Captured: `2026-04-09T01:30:15Z`
 - Key: `settings/language-selector`
@@ -137,7 +137,7 @@ Settings flow while changing the plugin language and verifying translated UI.
 
 Cache manager modal used to inspect and clear plugin cache state.
 
-![Cache Manager Modal](assets/screenshots/settings/cache-manager-modal-2026-04-09T01-30-12Z.png)
+![Cache Manager Modal](assets/screenshots/settings/cache-manager-modal.png)
 
 - Captured: `2026-04-09T01:30:12Z`
 - Key: `settings/cache-manager-modal`
@@ -146,7 +146,7 @@ Cache manager modal used to inspect and clear plugin cache state.
 
 Main settings page showing the general configuration controls.
 
-![Settings General](assets/screenshots/settings/general-2026-04-09T01-30-09Z.png)
+![Settings General](assets/screenshots/settings/general.png)
 
 - Captured: `2026-04-09T01:30:09Z`
 - Key: `settings/general`
