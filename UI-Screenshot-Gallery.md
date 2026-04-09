@@ -21,7 +21,7 @@ Compatibility tools picker focused on Proton release selection.
 
 ![Compatibility Tools Release Picker](assets/screenshots/compatibility-tools/release-picker.png)
 
-- Captured: `2026-04-09T02:15:03Z`
+- Captured: `2026-04-09T02:22:25Z`
 - Key: `compatibility-tools/release-picker`
 
 ### Compatibility Tools Tab
@@ -30,7 +30,7 @@ Compatibility tools screen showing discovered Proton versions and actions.
 
 ![Compatibility Tools Tab](assets/screenshots/compatibility-tools/tab.png)
 
-- Captured: `2026-04-09T02:14:59Z`
+- Captured: `2026-04-09T02:22:21Z`
 - Key: `compatibility-tools/tab`
 
 ## Issue Reporting
@@ -43,15 +43,6 @@ About page with the issue template selector opened for choosing the report type.
 
 - Captured: `2026-04-09T02:15:23Z`
 - Key: `issue-reporting/template-selector`
-
-### Issue Reporting Category Menu
-
-Issue reporting menu used to choose the kind of problem being reported.
-
-![Issue Reporting Category Menu](assets/screenshots/issue-reporting/category-menu.png)
-
-- Captured: `2026-04-09T00:44:16Z`
-- Key: `issue-reporting/category-menu`
 
 ## Logs
 
@@ -72,7 +63,7 @@ Manage Configurations screen with profile controls and launch option toggles.
 
 ![Manage Configurations Default](assets/screenshots/manage-configurations/default.png)
 
-- Captured: `2026-04-09T02:14:55Z`
+- Captured: `2026-04-09T02:21:54Z`
 - Key: `manage-configurations/default`
 
 ## Manage Game
@@ -112,15 +103,6 @@ Default loaded Manage Game view for a supported library title.
 
 - Captured: `2026-04-09T02:14:39Z`
 - Key: `manage-game/default`
-
-### Manage Game Report Action Menu
-
-Action menu for the selected report with edit, submit, and clear actions.
-
-![Manage Game Report Action Menu](assets/screenshots/manage-game/report-action-menu.png)
-
-- Captured: `2026-04-09T00:43:53Z`
-- Key: `manage-game/report-action-menu`
 
 ## Settings
 
