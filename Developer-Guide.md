@@ -24,11 +24,11 @@ See [[On-Device Test Plan]] for the full manual test checklist to run after depl
 | Tool | Version | Notes |
 |------|---------|-------|
 | Node.js | v16.14+ | Required for frontend build |
-| pnpm | v9 | **Must be v9** — other versions break Decky CI |
+| pnpm | v9 | **Must be v9** - other versions break Decky CI |
 | Python | 3.x | For backend and tests |
 | uv | latest | Python environment/package manager |
-| Docker | any | Only needed for compiled backends (C/Rust/Go) — not required for this plugin |
-| SSH access | — | Required for on-device testing |
+| Docker | any | Only needed for compiled backends (C/Rust/Go) - not required for this plugin |
+| SSH access | - | Required for on-device testing |
 
 ### Install pnpm v9
 
@@ -61,7 +61,7 @@ Install dependencies and do an initial build:
 
 ```bash
 make setup   # pnpm i + uv sync --group dev
-make build   # compile frontend → dist/index.js
+make build   # compile frontend -> dist/index.js
 ```
 
 Or use the helper script if you want version checks for Node/pnpm first:
@@ -88,10 +88,10 @@ The template includes pre-configured VSCode tasks. To use them:
    }
    ```
 3. Available tasks (`Ctrl+Shift+B`):
-   - **setup** — full initial setup
-   - **build** — compile frontend
-   - **builddeploy** — build + deploy to Deck in one step
-   - **restartdecky** — SSH into Deck and restart `plugin_loader`
+   - **setup** - full initial setup
+   - **build** - compile frontend
+   - **builddeploy** - build + deploy to Deck in one step
+   - **restartdecky** - SSH into Deck and restart `plugin_loader`
 
 ---
 
@@ -99,34 +99,34 @@ The template includes pre-configured VSCode tasks. To use them:
 
 ```
 decky-proton-pulse/
-├── src/
-│   ├── index.tsx           # Plugin entry — sidebar, badge injection, modal trigger
-│   ├── components/
-│   │   ├── Modal.tsx       # Ranked report modal with GPU filter + Apply
-│   │   ├── ReportCard.tsx  # Individual report card
-│   │   ├── Badge.tsx       # Game page badge (injected right of ProtonDB badge)
-│   │   └── LogViewer.tsx   # Auto-scrolling log viewer
-│   ├── lib/
-│   │   └── scoring.ts      # Weighted scoring engine (pure TS, fully unit-tested)
-│   └── types.ts            # Shared TypeScript types
-├── main.py                 # Python backend — system detection, ProtonDB fetcher, logger
-├── tests/
-│   ├── conftest.py         # Mock for decky module (required for pytest without Steam SDK)
-│   ├── test_logger.py
-│   ├── test_system_info.py
-│   └── test_protondb.py
-├── scripts/
-│   ├── dev-setup.sh        # One-command dev environment setup
-│   ├── deploy.sh           # Package + rsync deploy to Steam Deck
-│   └── sync-version.mjs    # Sync VERSION into package.json + pyproject.toml
-├── dist/                   # Built output (generated, not committed)
-├── VERSION                 # Single source of truth for plugin version
-├── plugin.json             # Decky plugin manifest
-├── package.json            # Node metadata; version is synced from VERSION
-└── pyproject.toml          # Python metadata; version is synced from VERSION
+|-- src/
+|   |-- index.tsx           # Plugin entry - sidebar, badge injection, modal trigger
+|   |-- components/
+|   |   |-- Modal.tsx       # Ranked report modal with GPU filter + Apply
+|   |   |-- ReportCard.tsx  # Individual report card
+|   |   |-- Badge.tsx       # Game page badge (injected right of ProtonDB badge)
+|   |   \-- LogViewer.tsx   # Auto-scrolling log viewer
+|   |-- lib/
+|   |   \-- scoring.ts      # Weighted scoring engine (pure TS, fully unit-tested)
+|   \-- types.ts            # Shared TypeScript types
+|-- main.py                 # Python backend - system detection, ProtonDB fetcher, logger
+|-- tests/
+|   |-- conftest.py         # Mock for decky module (required for pytest without Steam SDK)
+|   |-- test_logger.py
+|   |-- test_system_info.py
+|   \-- test_protondb.py
+|-- scripts/
+|   |-- dev-setup.sh        # One-command dev environment setup
+|   |-- deploy.sh           # Package + rsync deploy to Steam Deck
+|   \-- sync-version.mjs    # Sync VERSION into package.json + pyproject.toml
+|-- dist/                   # Built output (generated, not committed)
+|-- VERSION                 # Single source of truth for plugin version
+|-- plugin.json             # Decky plugin manifest
+|-- package.json            # Node metadata; version is synced from VERSION
+\-- pyproject.toml          # Python metadata; version is synced from VERSION
 ```
 
-**Architecture boundary:** Python owns all I/O (system detection, HTTP, logging). TypeScript owns all scoring, UI, and the Apply action (which calls `SteamClient.Apps.SetAppLaunchOptions` directly — it's a CEF-only JavaScript API).
+**Architecture boundary:** Python owns all I/O (system detection, HTTP, logging). TypeScript owns all scoring, UI, and the Apply action (which calls `SteamClient.Apps.SetAppLaunchOptions` directly - it's a CEF-only JavaScript API).
 
 ---
 
@@ -159,7 +159,7 @@ If you need to bump the plugin version, edit `VERSION` and then run a normal bui
 make build
 ```
 
-This produces `dist/index.js`. **You must rebuild after every frontend change** — Decky loads the compiled JS, not the source.
+This produces `dist/index.js`. **You must rebuild after every frontend change** - Decky loads the compiled JS, not the source.
 
 To watch for changes during active development:
 ```bash
@@ -173,7 +173,7 @@ pnpm update @decky/ui --latest
 
 ### Backend (Python)
 
-No build step needed — Python files are loaded directly by Decky Loader at runtime.
+No build step needed - Python files are loaded directly by Decky Loader at runtime.
 
 ### Clean build output
 
@@ -203,7 +203,7 @@ Tests live in `tests/` and cover logger, system detection, and ProtonDB fetcher 
 
 Expected output: **17 tests passing**.
 
-The `tests/conftest.py` file mocks the `decky` module, which is only available inside the Steam Deck's Decky runtime — this allows pytest to import `main.py` without a real Steam install.
+The `tests/conftest.py` file mocks the `decky` module, which is only available inside the Steam Deck's Decky runtime - this allows pytest to import `main.py` without a real Steam install.
 
 ---
 
@@ -211,9 +211,9 @@ The `tests/conftest.py` file mocks the `decky` module, which is only available i
 
 Deploying requires SSH access to your Deck. Enable it on the Deck:
 
-**Desktop mode → System Settings → SSH** (or via Konsole: `sudo systemctl enable --now sshd`)
+**Desktop mode -> System Settings -> SSH** (or via Konsole: `sudo systemctl enable --now sshd`)
 
-### SSH Key Setup (recommended — avoids password prompts)
+### SSH Key Setup (recommended - avoids password prompts)
 
 The deploy script uses `rsync` over SSH, but the destination on the Deck stays root-owned. Setting up an SSH key avoids password prompts for the SSH connection itself:
 
@@ -259,7 +259,7 @@ DECK_IP=192.168.1.x DECK_USER=deck TARGET=stable make deploy
 **To avoid typing `DECK_IP` every time**, set it persistently:
 
 ```bash
-# ~/.deckip — just the IP address, loaded automatically by the Makefile
+# ~/.deckip - just the IP address, loaded automatically by the Makefile
 echo '192.168.1.x' > ~/.deckip
 
 # or your shell config (loaded for all commands)
@@ -295,7 +295,7 @@ rsync -az --delete --chown=root:root --rsync-path="sudo -n rsync" \
 
 ### Option 4: VSCode Task
 
-With `.vscode/settings.json` configured, use `Ctrl+Shift+B` → **builddeploy**.
+With `.vscode/settings.json` configured, use `Ctrl+Shift+B` -> **builddeploy**.
 
 ### After Deploying
 
@@ -304,7 +304,7 @@ Restart Decky Loader to load the new version:
 ssh deck@192.168.1.x "sudo systemctl restart plugin_loader"
 ```
 
-Or from the Deck: **Quick Access Menu → Decky → Settings → Reload**.
+Or from the Deck: **Quick Access Menu -> Decky -> Settings -> Reload**.
 
 Verify it loaded:
 ```bash
@@ -315,11 +315,11 @@ ssh deck@192.168.1.x "journalctl -u plugin_loader -n 50 --no-pager | grep -i 'pr
 
 ## Live Reload & Hot Reload
 
-### Python Backend — Always Hot-Reloads
+### Python Backend - Always Hot-Reloads
 
 Changes to `main.py` on the Deck take effect on the next plugin reload (restart `plugin_loader` or use Decky's reload). No special setup needed.
 
-### Frontend — Live Reload (Optional)
+### Frontend - Live Reload (Optional)
 
 To avoid a full `plugin_loader` restart on every frontend change:
 
@@ -338,7 +338,7 @@ To avoid a full `plugin_loader` restart on every frontend change:
    sudo systemctl restart plugin_loader
    ```
 
-With `LIVE_RELOAD=1`, redeploying `dist/index.js` triggers an automatic reload — **but only when the plugin UI is not currently open**. Close the plugin panel first, then redeploy.
+With `LIVE_RELOAD=1`, redeploying `dist/index.js` triggers an automatic reload - **but only when the plugin UI is not currently open**. Close the plugin panel first, then redeploy.
 
 ### Iterating Quickly
 
@@ -351,7 +351,7 @@ make build && \
   rsync -az --chown=root:root --rsync-path="sudo -n rsync" \
     dist/index.js deck@$DECK:/home/deck/homebrew/plugins/decky-proton-pulse/dist/
 
-# Then on the Deck: close plugin panel → auto-reload (with LIVE_RELOAD=1)
+# Then on the Deck: close plugin panel -> auto-reload (with LIVE_RELOAD=1)
 # OR restart manually:
 ssh deck@$DECK "sudo systemctl restart plugin_loader"
 ```
@@ -365,7 +365,7 @@ The Steam Deck runs a full Chromium Embedded Framework (CEF) context. You can de
 ### Enable Remote Debugging
 
 **Via Decky UI (easiest):**
-Decky Settings → Enable "Allow Remote CEF Debugging"
+Decky Settings -> Enable "Allow Remote CEF Debugging"
 
 **Via SSH (manual):**
 ```bash
@@ -381,7 +381,7 @@ Open a Chromium-based browser on your dev machine and navigate to:
 http://192.168.1.x:8081
 ```
 
-Or use `chrome://inspect` → Configure → add `192.168.1.x:8081`.
+Or use `chrome://inspect` -> Configure -> add `192.168.1.x:8081`.
 
 You'll see a list of CEF pages. Find the Steam page and click **inspect**.
 
@@ -389,9 +389,9 @@ You'll see a list of CEF pages. Find the Steam page and click **inspect**.
 
 In the DevTools console:
 - The `SteamClient` global is available for testing CEF APIs directly
-- `window.SteamClient.Apps.GetAppOverviewByAppID(appId)` — test game lookups
-- `window.SteamClient.Apps.SetAppLaunchOptions(appId, "")` — test Apply/Clear
-- `window.SteamClient.GameSessions.GetRunningApps()` — test game-running detection
+- `window.SteamClient.Apps.GetAppOverviewByAppID(appId)` - test game lookups
+- `window.SteamClient.Apps.SetAppLaunchOptions(appId, "")` - test Apply/Clear
+- `window.SteamClient.GameSessions.GetRunningApps()` - test game-running detection
 
 ---
 
@@ -453,7 +453,7 @@ The **Logs** section in the Proton Pulse sidebar panel shows the last 200 lines 
    ```bash
    ssh deck@192.168.1.x "ls -la /home/deck/homebrew/plugins/decky-proton-pulse/dist/"
    ```
-3. Ensure `plugin.json` has `"_root"` in the `flags` array — required for CEF access
+3. Ensure `plugin.json` has `"_root"` in the `flags` array - required for CEF access
 4. Try a full restart: `sudo systemctl restart plugin_loader`
 
 ### "Permission denied" when deploying
@@ -481,14 +481,14 @@ ssh deck@192.168.1.x "sudo -n systemctl restart plugin_loader"
 
 ### "Check ProtonDB button" is always grayed out
 
-- Navigate to a game's library page first — the button reads the `appid` from the route
+- Navigate to a game's library page first - the button reads the `appid` from the route
 - If on a game page but still grayed out, check `journalctl -u plugin_loader` for JavaScript errors
 - The button also disables while a game is running
 
 ### Plugin log not updating / empty log viewer
 
 - Confirm the log file exists: `ssh deck@192.168.1.x "ls -la /tmp/decky-proton-pulse.log"`
-- If missing, the plugin hasn't run yet — check the plugin loader journal for startup errors
+- If missing, the plugin hasn't run yet - check the plugin loader journal for startup errors
 - The log viewer polls every 3 seconds; it shows "No logs yet." until the file exists
 
 ### ProtonDB reports endpoint returns 404
@@ -509,8 +509,13 @@ pnpm update @decky/ui --latest
 make build
 ```
 
-Some `SteamClient` sub-APIs (e.g., `GameSessions.GetRunningApps`) have incomplete type stubs in `@decky/ui`. Cast to `any` where necessary — this is a known limitation of the unofficial API.
+Some `SteamClient` sub-APIs (e.g., `GameSessions.GetRunningApps`) have incomplete type stubs in `@decky/ui`. Cast to `any` where necessary - this is a known limitation of the unofficial API.
 
 ### "SteamClient is not defined" in tests or local browser
 
-`SteamClient` is a CEF global injected by Steam — it only exists inside the Steam Deck's CEF context. It won't be available in Node (for tests) or a regular browser. This is expected; don't try to test CEF-specific code paths outside of on-device testing.
+`SteamClient` is a CEF global injected by Steam - it only exists inside the Steam Deck's CEF context. It won't be available in Node (for tests) or a regular browser. This is expected; don't try to test CEF-specific code paths outside of on-device testing.
+# Developer Guide
+
+Related pages:
+
+- [Plugin Maintenance](Plugin-Maintenance)

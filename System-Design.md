@@ -8,11 +8,11 @@ Getting the right Proton launch options for a game requires:
 
 1. Opening ProtonDB in a browser
 2. Manually searching for the game
-3. Scrolling through reports — often dozens — to find ones from people with similar hardware
+3. Scrolling through reports - often dozens - to find ones from people with similar hardware
 4. Copying the relevant launch string
-5. Navigating to Steam → Library → right-click → Properties → General and pasting it in
+5. Navigating to Steam -> Library -> right-click -> Properties -> General and pasting it in
 
-Proton Pulse compresses that into: right-click → select a report → Apply.
+Proton Pulse compresses that into: right-click -> select a report -> Apply.
 
 ---
 
@@ -74,7 +74,7 @@ The sidebar path is for plugin management (reviewing configs, adjusting settings
 ```mermaid
 flowchart TD
     subgraph Plugin Entry ["Plugin Entry (index.tsx)"]
-        A[routerHook.addRoute\n/proton-pulse → ProtonPulsePage]
+        A[routerHook.addRoute\n/proton-pulse -> ProtonPulsePage]
         B[patchGameContextMenu\ninjects ProtonDB Config menu item]
         C[Content component\nManage Configurations sidebar button]
     end
@@ -122,9 +122,9 @@ The boundary between Python and TypeScript is strict and intentional.
 
 | Concern | Owner | Why |
 |---|---|---|
-| System spec detection | Python | Needs `/proc`, `lspci`, `uname` — unavailable in CEF JS |
+| System spec detection | Python | Needs `/proc`, `lspci`, `uname` - unavailable in CEF JS |
 | ProtonDB HTTP fetching | TypeScript (`fetchNoCors`) | `fetchNoCors` handles mirror lookup, ProtonDB live detailed fallback, and live summary fallback through Decky's WebSocket proxy |
-| Scoring and ranking | TypeScript | Pure function — trivially unit-testable without any Steam runtime |
+| Scoring and ranking | TypeScript | Pure function - trivially unit-testable without any Steam runtime |
 | Applying launch options | TypeScript | `SteamClient.Apps.SetAppLaunchOptions` is a CEF JavaScript-only API |
 | Log file access | Python | Disk I/O, log rotation |
 | Settings persistence | TypeScript (`localStorage`) | UI preferences don't need Python round-trips |
@@ -182,9 +182,9 @@ Each ProtonDB report is scored against the local system using four factors:
 
 | Factor | Points | Condition |
 |---|---|---|
-| Base rating | 0–60 | platinum=60, gold=48, silver=36, bronze=24, borked=0 |
+| Base rating | 0-60 | platinum=60, gold=48, silver=36, bronze=24, borked=0 |
 | Recency bonus | +15 | Report < 90 days old |
-| Recency bonus | +5 | Report 90–365 days old |
+| Recency bonus | +5 | Report 90-365 days old |
 | Recency penalty | −5 | Report > 365 days old |
 | Custom Proton bonus | +10 | Version contains GE, cachyos, tkg, experimental, etc. |
 | GPU multiplier | ×1.0 | Report GPU vendor matches system vendor |

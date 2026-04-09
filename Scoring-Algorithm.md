@@ -6,9 +6,9 @@ Each ProtonDB report is scored against your system specs using a weighted formul
 
 | Factor | Value |
 |--------|-------|
-| Base rating (platinum=1.0 … borked=0.0) | × 60 pts max |
+| Base rating (platinum=1.0 ... borked=0.0) | × 60 pts max |
 | Recency < 3 months | +15 pts |
-| Recency 3–12 months | +5 pts |
+| Recency 3-12 months | +5 pts |
 | Recency > 12 months | −5 pts |
 | Custom Proton (GE, CachyOS, etc.) | +10 pts |
 | GPU vendor matches your GPU | × 1.0 multiplier |
@@ -29,7 +29,7 @@ Each ProtonDB report is scored against your system specs using a weighted formul
 
 ## GPU Multiplier
 
-The GPU multiplier is applied after all additive bonuses are summed. If the report's reporter GPU vendor (`responses.gpu` field, parsed) matches your system's `gpu_vendor`, the full score is kept. A mismatch halves it — ensuring NVIDIA reports float to the top for NVIDIA users.
+The GPU multiplier is applied after all additive bonuses are summed. If the report's reporter GPU vendor (`responses.gpu` field, parsed) matches your system's `gpu_vendor`, the full score is kept. A mismatch halves it - ensuring NVIDIA reports float to the top for NVIDIA users.
 
 ```
 finalScore = max(0, baseScore + recencyBonus + customProtonBonus) × gpuMultiplier
@@ -41,9 +41,9 @@ Scores are never negative (clamped to 0).
 
 Reports are separated into three buckets:
 
-- **nvidia** — reports where `responses.gpu` contains "nvidia" (case-insensitive)
-- **amd** — reports where `responses.gpu` contains "amd" or "radeon"
-- **other** — all others (intel, unknown, no GPU field)
+- **nvidia** - reports where `responses.gpu` contains "nvidia" (case-insensitive)
+- **amd** - reports where `responses.gpu` contains "amd" or "radeon"
+- **other** - all others (intel, unknown, no GPU field)
 
 The modal defaults to showing your GPU's bucket. You can switch buckets with the filter tabs.
 
@@ -63,7 +63,7 @@ Weights are exported as constants for easy tuning:
 export const WEIGHTS = {
   BASE_MAX: 60,
   RECENCY_RECENT: 15,    // < 90 days
-  RECENCY_MID: 5,        // 90–365 days
+  RECENCY_MID: 5,        // 90-365 days
   RECENCY_OLD: -5,       // > 365 days
   CUSTOM_PROTON: 10,
   GPU_MATCH: 1.0,

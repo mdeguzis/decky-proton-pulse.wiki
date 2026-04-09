@@ -24,7 +24,7 @@ See [[Developer Guide]] for how to deploy to your Deck and enable CEF debugging.
 
 - Decky Loader installed on the Steam Deck
 - Plugin deployed via `bash scripts/deploy.sh --target stable --deck-ip <IP>`
-- CEF remote debugging enabled (Decky Settings → Allow Remote CEF Debugging)
+- CEF remote debugging enabled (Decky Settings -> Allow Remote CEF Debugging)
 - At least one game in your library with ProtonDB reports (e.g. Elden Ring, app ID 1245620)
 - SSH access to the Deck for log inspection
 - Note whether the Steam client is on stable or beta before starting the run
@@ -49,7 +49,7 @@ See [[Developer Guide]] for how to deploy to your Deck and enable CEF debugging.
 
 ## 2. System Detection
 
-**Open the Decky sidebar → Proton Pulse panel.**
+**Open the Decky sidebar -> Proton Pulse panel.**
 
 - [ ] No crash on panel open
 - [ ] In CEF DevTools console (`http://192.168.1.x:8081`), call `get_system_info` manually or inspect the log for the detected values
@@ -92,7 +92,7 @@ See [[Developer Guide]] for how to deploy to your Deck and enable CEF debugging.
 
 **Click "Check ProtonDB ▶" on a game with reports.**
 
-- [ ] Loading toast appears: "Fetching ProtonDB reports…"
+- [ ] Loading toast appears: "Fetching ProtonDB reports..."
 - [ ] Modal opens with a list of ranked report cards
 - [ ] GPU filter tabs are present: the user's GPU tier tab is selected by default
   - [ ] NVIDIA tab shown and pre-selected for NVIDIA systems
@@ -116,13 +116,13 @@ See [[Developer Guide]] for how to deploy to your Deck and enable CEF debugging.
 > **Warning:** This writes to Steam launch options. Test with a non-critical game first. Check the launch options before and after.
 
 **Before testing:** note the current launch options for the test game.
-Steam Library → right-click game → Properties → General → Launch Options.
+Steam Library -> right-click game -> Properties -> General -> Launch Options.
 
 - [ ] Select a report card in the modal
 - [ ] Click "Apply ▶"
 - [ ] Success toast appears: "Launch options applied for [Game Name]"
 - [ ] Verify launch options were written:
-  - Steam Library → right-click game → Properties → General → Launch Options
+  - Steam Library -> right-click game -> Properties -> General -> Launch Options
   - Should contain `PROTON_VERSION="..."` and `%command%`
 - [ ] The written Proton version matches the selected report's `protonVersion` field shown on the card
 - [ ] Click "Clear" in the modal
@@ -135,18 +135,18 @@ Steam Library → right-click game → Properties → General → Launch Options
 
 - [ ] Log file at `/tmp/decky-proton-pulse.log` is written during normal use
 - [ ] Log entries include timestamps and level prefix: `[YYYY-MM-DD HH:MM:SS] [INFO] ...`
-- [ ] Enable **Debug Logs** toggle in the sidebar — log viewer shows DEBUG-level entries
-- [ ] Disable **Debug Logs** toggle — DEBUG entries stop appearing
+- [ ] Enable **Debug Logs** toggle in the sidebar - log viewer shows DEBUG-level entries
+- [ ] Disable **Debug Logs** toggle - DEBUG entries stop appearing
 - [ ] Log viewer in the sidebar reflects new log entries within ~3 seconds (polling interval)
 - [ ] Log viewer auto-scrolls to the bottom on new content
-- [ ] Log file does not grow unbounded — rotation kicks in at 5MB (hard to test manually; inspect `RotatingFileHandler` config in `main.py`)
+- [ ] Log file does not grow unbounded - rotation kicks in at 5MB (hard to test manually; inspect `RotatingFileHandler` config in `main.py`)
 
 ---
 
 ## 8. Game-Running Guard
 
 - [ ] Launch a game
-- [ ] Open Decky sidebar → Proton Pulse panel
+- [ ] Open Decky sidebar -> Proton Pulse panel
 - [ ] "Check ProtonDB ▶" button is **disabled** with description "Quit your game first"
 - [ ] Button re-enables within ~5 seconds of quitting the game
 - [ ] Attempting to click Apply while a game is running does nothing (button should already be disabled before the modal is opened, but verify no race condition)
@@ -157,8 +157,8 @@ Steam Library → right-click game → Properties → General → Launch Options
 
 ### Network errors
 
-- [ ] Disconnect network, navigate to a game page → badge hidden (no error shown to user)
-- [ ] Reconnect, navigate away and back → badge reappears on next focus
+- [ ] Disconnect network, navigate to a game page -> badge hidden (no error shown to user)
+- [ ] Reconnect, navigate away and back -> badge reappears on next focus
 
 ### No reports
 
@@ -180,8 +180,8 @@ Steam Library → right-click game → Properties → General → Launch Options
 
 ### Apply failure
 
-- [ ] If `SetAppLaunchOptions` fails (hard to trigger manually — could test via CEF console: `SteamClient.Apps.SetAppLaunchOptions` with invalid args)
-- [ ] Toast shows "Failed to apply — check logs"
+- [ ] If `SetAppLaunchOptions` fails (hard to trigger manually - could test via CEF console: `SteamClient.Apps.SetAppLaunchOptions` with invalid args)
+- [ ] Toast shows "Failed to apply - check logs"
 - [ ] Error is logged to `/tmp/decky-proton-pulse.log`
 
 ---

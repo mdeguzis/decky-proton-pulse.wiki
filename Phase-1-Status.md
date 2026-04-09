@@ -26,7 +26,7 @@ Phase 1 covers: ProtonDB fetcher + weighted ranker + modal UI + badge injection 
 ## Known Pending Items (Pre-Deploy)
 
 ### Badge injection position
-The badge is injected via `routerHook.addPatch('/library/app/:appid')`. Positioning it to the right of the existing ProtonDB badge requires inspecting the live Steam DOM with CEF DevTools — the exact component path and CSS are Steam-version-dependent. See [[Developer Guide#Remote CEF Debugging]].
+The badge is injected via `routerHook.addPatch('/library/app/:appid')`. Positioning it to the right of the existing ProtonDB badge requires inspecting the live Steam DOM with CEF DevTools - the exact component path and CSS are Steam-version-dependent. See [[Developer Guide#Remote CEF Debugging]].
 
 ### ProtonDB reports endpoint on-device verification
 The full reports endpoint (`/api/v1/reports/app/{id}`) returned 404 during automated smoke testing, likely due to rate limiting or geo-restriction. Field names in `ProtonDBReport` should be verified against a live response on a real device.
