@@ -41,7 +41,7 @@ About page with the issue template selector opened for choosing the report type.
 
 ![Issue Reporting Template Selector](assets/screenshots/issue-reporting/template-selector.png)
 
-- Captured: `2026-04-09T01:30:18Z`
+- Captured: `2026-04-09T02:09:15Z`
 - Key: `issue-reporting/template-selector`
 
 ### Issue Reporting Category Menu
@@ -61,7 +61,7 @@ Log viewer modal with scrolling content and actions visible.
 
 ![Logs Viewer](assets/screenshots/logs/tab.png)
 
-- Captured: `2026-04-09T01:30:06Z`
+- Captured: `2026-04-09T02:06:02Z`
 - Key: `logs/tab`
 
 ## Manage Configurations
@@ -130,7 +130,7 @@ Settings flow while changing the plugin language and verifying translated UI.
 
 ![Settings Language Selector](assets/screenshots/settings/language-selector.png)
 
-- Captured: `2026-04-09T01:30:15Z`
+- Captured: `2026-04-09T02:09:11Z`
 - Key: `settings/language-selector`
 
 ### Cache Manager Modal
