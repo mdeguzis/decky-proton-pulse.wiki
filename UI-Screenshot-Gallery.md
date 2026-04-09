@@ -1,59 +1,48 @@
 # UI Screenshot Gallery
 
-Generated from the local screenshot catalog. Screenshots are grouped by interface area.
+Generated from the local screenshot catalog. Screenshots follow the plugin's primary navigation flow first, then deeper modal states within each area.
 
-## About
+Current walkthrough order: Manage Game -> Manage Configurations -> Compatibility Tools -> Logs -> Settings -> Issue Reporting -> About.
 
-### About Tab
+For planned screenshot additions and capture workflow notes, see the Developer Guide and On-Device Test Plan.
 
-About page with project summary and project links.
+## Manage Game
 
-![About Tab](assets/screenshots/about/tab.png)
+### Manage Game Default
 
-- Captured: `2026-04-09T02:15:27Z`
-- Key: `about/tab`
+Default loaded Manage Game view for a supported library title.
 
-## Compatibility Tools
+![Manage Game Default](assets/screenshots/manage-game/default.png)
 
-### Compatibility Tools Release Picker
+- Captured: `2026-04-09T02:30:11Z`
+- Key: `manage-game/default`
 
-Compatibility tools picker focused on Proton release selection.
+### Manage Game Report Detail
 
-![Compatibility Tools Release Picker](assets/screenshots/compatibility-tools/release-picker.png)
+Manage Game detail view showing the selected report preview and actions.
 
-- Captured: `2026-04-09T02:22:25Z`
-- Key: `compatibility-tools/release-picker`
+![Manage Game Report Detail](assets/screenshots/manage-game/report-detail.png)
 
-### Compatibility Tools Tab
+- Captured: `2026-04-09T02:30:15Z`
+- Key: `manage-game/report-detail`
 
-Compatibility tools screen showing discovered Proton versions and actions.
+### Manage Game Hardware Compare
 
-![Compatibility Tools Tab](assets/screenshots/compatibility-tools/tab.png)
+Side-by-side comparison between the report hardware and our current system.
 
-- Captured: `2026-04-09T02:22:21Z`
-- Key: `compatibility-tools/tab`
+![Manage Game Hardware Compare](assets/screenshots/manage-game/hardware-compare.png)
 
-## Issue Reporting
+- Captured: `2026-04-09T02:30:20Z`
+- Key: `manage-game/hardware-compare`
 
-### Issue Reporting Template Selector
+### Manage Game Edit Modal
 
-About page with the issue template selector opened for choosing the report type.
+Edit modal used to change RAM, notes, and other report-derived launch settings.
 
-![Issue Reporting Template Selector](assets/screenshots/issue-reporting/template-selector.png)
+![Manage Game Edit Modal](assets/screenshots/manage-game/edit-modal.png)
 
-- Captured: `2026-04-09T02:15:23Z`
-- Key: `issue-reporting/template-selector`
-
-## Logs
-
-### Logs Viewer
-
-Log viewer modal with scrolling content and actions visible.
-
-![Logs Viewer](assets/screenshots/logs/tab.png)
-
-- Captured: `2026-04-09T02:15:07Z`
-- Key: `logs/tab`
+- Captured: `2026-04-09T02:30:25Z`
+- Key: `manage-game/edit-modal`
 
 ## Manage Configurations
 
@@ -63,66 +52,41 @@ Manage Configurations screen with profile controls and launch option toggles.
 
 ![Manage Configurations Default](assets/screenshots/manage-configurations/default.png)
 
-- Captured: `2026-04-09T02:21:54Z`
+- Captured: `2026-04-09T02:30:30Z`
 - Key: `manage-configurations/default`
 
-## Manage Game
+## Compatibility Tools
 
-### Manage Game Edit Modal
+### Compatibility Tools Tab
 
-Edit modal used to change RAM, notes, and other report-derived launch settings.
+Compatibility tools screen showing discovered Proton versions and actions.
 
-![Manage Game Edit Modal](assets/screenshots/manage-game/edit-modal.png)
+![Compatibility Tools Tab](assets/screenshots/compatibility-tools/tab.png)
 
-- Captured: `2026-04-09T02:14:51Z`
-- Key: `manage-game/edit-modal`
+- Captured: `2026-04-09T02:30:34Z`
+- Key: `compatibility-tools/tab`
 
-### Manage Game Hardware Compare
+### Compatibility Tools Release Picker
 
-Side-by-side comparison between the report hardware and our current system.
+Compatibility tools picker focused on Proton release selection.
 
-![Manage Game Hardware Compare](assets/screenshots/manage-game/hardware-compare.png)
+![Compatibility Tools Release Picker](assets/screenshots/compatibility-tools/release-picker.png)
 
-- Captured: `2026-04-09T02:14:47Z`
-- Key: `manage-game/hardware-compare`
+- Captured: `2026-04-09T02:30:39Z`
+- Key: `compatibility-tools/release-picker`
 
-### Manage Game Report Detail
+## Logs
 
-Manage Game detail view showing the selected report preview and actions.
+### Logs Viewer
 
-![Manage Game Report Detail](assets/screenshots/manage-game/report-detail.png)
+Log viewer modal with scrolling content and actions visible.
 
-- Captured: `2026-04-09T02:14:43Z`
-- Key: `manage-game/report-detail`
+![Logs Viewer](assets/screenshots/logs/tab.png)
 
-### Manage Game Default
-
-Default loaded Manage Game view for a supported library title.
-
-![Manage Game Default](assets/screenshots/manage-game/default.png)
-
-- Captured: `2026-04-09T02:14:39Z`
-- Key: `manage-game/default`
+- Captured: `2026-04-09T02:30:43Z`
+- Key: `logs/tab`
 
 ## Settings
-
-### Settings Language Selector
-
-Settings flow while changing the plugin language and verifying translated UI.
-
-![Settings Language Selector](assets/screenshots/settings/language-selector.png)
-
-- Captured: `2026-04-09T02:15:19Z`
-- Key: `settings/language-selector`
-
-### Cache Manager Modal
-
-Cache manager modal used to inspect and clear plugin cache state.
-
-![Cache Manager Modal](assets/screenshots/settings/cache-manager-modal.png)
-
-- Captured: `2026-04-09T02:15:15Z`
-- Key: `settings/cache-manager-modal`
 
 ### Settings General
 
@@ -130,5 +94,45 @@ Main settings page showing the general configuration controls.
 
 ![Settings General](assets/screenshots/settings/general.png)
 
-- Captured: `2026-04-09T02:15:11Z`
+- Captured: `2026-04-09T02:30:48Z`
 - Key: `settings/general`
+
+### Cache Manager Modal
+
+Cache manager modal used to inspect and clear plugin cache state.
+
+![Cache Manager Modal](assets/screenshots/settings/cache-manager-modal.png)
+
+- Captured: `2026-04-09T02:30:53Z`
+- Key: `settings/cache-manager-modal`
+
+### Settings Language Selector
+
+Settings flow while changing the plugin language and verifying translated UI.
+
+![Settings Language Selector](assets/screenshots/settings/language-selector.png)
+
+- Captured: `2026-04-09T02:30:57Z`
+- Key: `settings/language-selector`
+
+## Issue Reporting
+
+### Issue Reporting Template Selector
+
+About page with the issue template selector opened for choosing the report type.
+
+![Issue Reporting Template Selector](assets/screenshots/issue-reporting/template-selector.png)
+
+- Captured: `2026-04-09T02:31:01Z`
+- Key: `issue-reporting/template-selector`
+
+## About
+
+### About Tab
+
+About page with project summary and project links.
+
+![About Tab](assets/screenshots/about/tab.png)
+
+- Captured: `2026-04-09T02:31:06Z`
+- Key: `about/tab`

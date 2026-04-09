@@ -17,6 +17,7 @@ See [[Developer Guide]] for how to deploy to your Deck and enable CEF debugging.
 - [8. Game-Running Guard](#8-game-running-guard)
 - [9. Error Handling](#9-error-handling)
 - [10. ProtonDB API Field Verification](#10-protondb-api-field-verification)
+- [11. Screenshot Gallery Flow Verification](#11-screenshot-gallery-flow-verification)
 
 ---
 
@@ -233,6 +234,55 @@ Check each field against `ProtonDBReport` in `src/types.ts`:
 
 - [ ] All fields present and types match
 - [ ] If any field is missing or renamed, update `src/types.ts` and `src/lib/scoring.ts`
+
+---
+
+## 11. Screenshot Gallery Flow Verification
+
+Use this section when refreshing `[[UI Screenshot Gallery]]` on a real Deck.
+
+### Expected Gallery Order
+
+- [ ] Manage Game
+- [ ] Manage Configurations
+- [ ] Compatibility Tools
+- [ ] Logs
+- [ ] Settings
+- [ ] Issue Reporting
+- [ ] About
+
+### Verify Current Wired Shots
+
+- [ ] `manage-game/default`
+- [ ] `manage-game/report-detail`
+- [ ] `manage-game/hardware-compare`
+- [ ] `manage-game/edit-modal`
+- [ ] `manage-configurations/default`
+- [ ] `compatibility-tools/tab`
+- [ ] `compatibility-tools/release-picker`
+- [ ] `logs/tab`
+- [ ] `settings/general`
+- [ ] `settings/cache-manager-modal`
+- [ ] `settings/language-selector`
+- [ ] `issue-reporting/template-selector`
+- [ ] `about/tab`
+
+### High-Value Gaps To Add Next
+
+- [ ] Manage Configurations config editor modal
+- [ ] Manage Configurations ProtonDB submit modal
+- [ ] Manage Game missing-version decision modal
+- [ ] Manage Game installed-version picker modal
+- [ ] Compatibility Tools install-from-ZIP modal
+- [ ] Logs tab base view
+- [ ] Settings advanced cache/performance section
+
+### Publish Check
+
+- [ ] Retired screenshot keys do not remain in the wiki after publish
+- [ ] No duplicate PNGs exist for the same logical screen
+- [ ] Each screenshot lands on the correct visible page, not just the correct automation state
+- [ ] The gallery reads like a left-nav walkthrough before showing deeper modals
 
 ---
 

@@ -12,6 +12,7 @@ This page covers everything you need to build, test, and deploy Decky Proton Pul
 - [Deploying to a Steam Deck](#deploying-to-a-steam-deck)
 - [Live Reload & Hot Reload](#live-reload--hot-reload)
 - [Remote CEF Debugging](#remote-cef-debugging)
+- [UI Screenshot Flow](#ui-screenshot-flow)
 - [Log Locations](#log-locations)
 - [Troubleshooting](#troubleshooting)
 
@@ -359,6 +360,68 @@ ssh deck@$DECK "sudo systemctl restart plugin_loader"
 ---
 
 ## Remote CEF Debugging
+
+## UI Screenshot Flow
+
+The wiki gallery is intended to read like a guided product walkthrough, not an alphabetical asset dump.
+
+Current gallery order:
+
+1. `manage-game`
+2. `manage-configurations`
+3. `compatibility-tools`
+4. `logs`
+5. `settings`
+6. `issue-reporting`
+7. `about`
+
+The source of truth for that order is `config/ui_screenshot_manifest.json`. Publishing now filters the gallery to the live manifest and preserves manifest order, so retired screenshot slots should disappear automatically on the next publish.
+
+Useful commands:
+
+```bash
+cd decky-proton-pulse
+DECK_IP=$(cat ~/.deckip) make capture-project-screenshots
+```
+
+Capture a smaller slice:
+
+```bash
+DECK_IP=$(cat ~/.deckip) SCREENSHOT_MATCH=manage-game make capture-project-screenshots
+```
+
+Republish the gallery without taking new screenshots:
+
+```bash
+UV_CACHE_DIR=/tmp/uv-cache uv run python scripts/publish_screenshots_to_wiki.py --screenshots-dir ../screenshots --wiki-dir ../decky-proton-pulse.wiki
+```
+
+### Current Coverage
+
+- Manage Game default and key report-detail flows
+- Manage Configurations default list view
+- Compatibility Tools main tab and release picker
+- Logs viewer modal
+- Settings general view, cache manager modal, and language selector
+- Issue Reporting template selector
+- About tab
+
+### Major Screenshot Gaps Worth Wiring Next
+
+- Manage Configurations config editor modal
+  Reason: this is the main authoring surface for saved launch-option profiles, but the gallery only shows the list page.
+- Manage Configurations ProtonDB submit modal
+  Reason: it is a distinct user-facing workflow from the actions menu and currently undocumented visually.
+- Manage Game missing-version decision modal
+  Reason: this is the most important exception path in the apply flow and explains how missing Proton-GE versions are handled.
+- Manage Game installed-version picker modal
+  Reason: it is the follow-up branch after the missing-version dialog and is a separate decision surface.
+- Compatibility Tools install-from-ZIP modal
+  Reason: it is a primary install path and recently regressed from visibility in the version browser.
+- Logs tab base view
+  Reason: the gallery only shows the full-screen viewer, but not the tab users land on first.
+- Settings advanced cache/performance section
+  Reason: the current gallery shows the settings shell and cache manager, but not the metrics box and cache coverage stats that now matter operationally.
 
 The Steam Deck runs a full Chromium Embedded Framework (CEF) context. You can debug the plugin frontend with Chrome DevTools over the network.
 

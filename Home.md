@@ -15,8 +15,14 @@ Decky Proton Pulse is a [Decky Loader](https://github.com/SteamDeckHomebrew/deck
 | [[Supabase Voting]] | Current Supabase table, grants, RLS, and client-key setup for report voting |
 | [[ProtonDB Data Resolution]] | Current findings on app ID resolution, mirror misses, and live ProtonDB fallback |
 | [[Data Cache and Metrics]] | Local data caching, startup prefetch, and performance instrumentation |
-| [[UI Screenshot Gallery]] | Grouped visual references for key plugin interface areas |
+| [[UI Screenshot Gallery]] | Visual walkthrough of the plugin in navigation order, with major modal states |
 | [[Phase 1 Status]] | Current implementation status and pending items |
+
+## UI Flow Docs
+
+- [[UI Screenshot Gallery]] is the visual walkthrough of the current product flow.
+- [[Developer Guide]] documents the screenshot automation workflow and the current coverage gaps.
+- [[On-Device Test Plan]] includes the verification checklist to use when refreshing the gallery on real hardware.
 
 ## Quick Start
 
