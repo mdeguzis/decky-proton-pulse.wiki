@@ -6,6 +6,8 @@ Current walkthrough order: Manage Game -> Manage Configurations -> Compatibility
 
 For planned screenshot additions and capture workflow notes, see the Developer Guide and On-Device Test Plan.
 
+Available languages: [en](UI-Screenshot-Gallery.md) | [cn](UI-Screenshot-Gallery-zh-cn.md)
+
 ## Manage Game
 
 ### Manage Game Default
