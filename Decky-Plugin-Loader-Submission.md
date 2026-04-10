@@ -4,6 +4,8 @@
 
 This is an unlisted working page for the Decky Loader submission write-up.
 
+...-- This is a passion project that I'll use no matter what --...
+
 Proton Pulse exists because using ProtonDB well on a Steam Deck still takes too much bouncing around. The usual routine is familiar to anyone who cares about Linux gaming: open a browser, search for the game, skim a pile of reports, guess which ones are close to your hardware, then go back into Steam and type launch options by hand. It works, but it is clunky, and it breaks the flow of just sitting down with your Deck and playing something.
 
 The goal of this project is simple: bring that whole loop into the Steam UI itself. Proton Pulse pulls ProtonDB reports for the game in front of you, scores them against your system, and lets you apply useful launch options without making you leave game mode or copy flags around manually (CEF control). The main aim was to provide a similar experience to Steam's controller templates interface, complete with a voting system as well, allowing us to use ProtonDB the way it was meant to.
@@ -74,13 +76,13 @@ Useful reference pages:
 - [UI Screenshot Gallery](UI-Screenshot-Gallery)
 - [`proton-pulse-data` repository](https://github.com/mdeguzis/proton-pulse-data)
 
-For me, this is one of the most interesting parts of the project. ProtonDB is incredibly valuable to Linux players, but the data is not always shaped in a way that makes Deck-native UX easy. Proton Pulse tries to bridge that gap without pretending the data is cleaner than it is.
+For me, this is one of the most coolest parts of the project and why I really believe in this. ProtonDB is incredibly valuable to Linux players, but the data is not always shaped in a way that makes Deck-native UX easy. Proton Pulse tries to bridge that gap without pretending the data is cleaner than it is.
 
 ## Main User Flow On Steam Deck
 
 The main path is not “open the plugin and browse settings.” The main path is:
 
-1. turn on the Deck
+1. turn on your steam deck
 1. go to a game you actually want to play or use the context menu item "ProtonDB Config" to open Proton Pulse from that game
 1. The main "managed this game" tab in the main UI automatically parses your system information, matching as closely as possible, sorting Proton configs (much like Steam > Controller templates, which inspired this bit), and presenting filterable cards with a short summary, rating, and vote count
 1. The user can open up the config, with a live current/proposed launch config, including a "our system" button that does a side-by-side to to show how the config matches up to the user's system. If the user chooses the edit button, They can modify any field, include the proton version, which if chosen (beyond the default), it will automatically start downloading the required proton version. These versions are labeled and sourced from the system as well, you know if it's an "unmodifable / should not touch" Valve version of Proton. Clear/reset buttons to return to the original state. This area also allows you do submit the edited config to ProtonDB (disabled if no edits made). Submitting will allow the user to copy the formatted info and submit to protonDB
@@ -97,6 +99,8 @@ Current screenshot walkthrough:
 
 - [English UI Screenshot Gallery](UI-Screenshot-Gallery)
 - localized galleries are linked at the top of that page when captured
+
+# A more detailed play by play of things...
 
 ## 1. Open Proton Pulse From A Game
 
@@ -130,6 +134,7 @@ Reports are ranked using things like:
 - report age
 - compatibility tier
 
+I am still working on this weighted system a bit, but it's mostly all there.
 The point is not to replace judgment. It is to cut down the amount of noise before the user ever presses A on a report card.
 
 ## 3. Open A Full Report And Compare Hardware
