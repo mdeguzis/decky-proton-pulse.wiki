@@ -6,7 +6,7 @@ This is an unlisted working page for the Decky Loader submission write-up.
 
 Proton Pulse exists because using ProtonDB well on a Steam Deck still takes too much bouncing around. The usual routine is familiar to anyone who cares about Linux gaming: open a browser, search for the game, skim a pile of reports, guess which ones are close to your hardware, then go back into Steam and type launch options by hand. It works, but it is clunky, and it breaks the flow of just sitting down with your Deck and playing something.
 
-The goal of this project is simple: bring that whole loop into the Steam UI itself. Proton Pulse pulls ProtonDB reports for the game in front of you, scores them against your system, and lets you apply useful launch options without making you leave game mode or copy flags around manually.
+The goal of this project is simple: bring that whole loop into the Steam UI itself. Proton Pulse pulls ProtonDB reports for the game in front of you, scores them against your system, and lets you apply useful launch options without making you leave game mode or copy flags around manually (CEF control). The main aim was to provide a similar experience to Steam's controller templates interface, complete with a voting system as well, allowing us to use ProtonDB the way it was meant to.
 
 I built it from the perspective of somebody who genuinely likes Linux gaming, likes what Proton and ProtonDB have made possible, and wants the Steam Deck experience to feel tighter, faster, and a little less duct-taped together.
 
@@ -27,9 +27,9 @@ I built it from the perspective of somebody who genuinely likes Linux gaming, li
 
 ## What Makes The Data Side Work
 
-Proton Pulse is not just a Decky UI. It also has a companion data system: [`proton-pulse-data`](https://github.com/mdeguzis/proton-pulse-data).
+Proton Pulse wouldn't work the way it does without careful data processing around ProtonDB reports. This is done via a companion data system: [`proton-pulse-data`](https://github.com/mdeguzis/proton-pulse-data).
 
-That repo publishes a GitHub Pages mirror and coverage view for the report data the plugin uses:
+That repo publishes a GitHub Pages mirror and coverage view for the report data the plugin uses via a data pipeline (GitHub actions):
 
 - Main index: <https://mdeguzis.github.io/proton-pulse-data/>
 - Coverage report: <https://mdeguzis.github.io/proton-pulse-data/coverage.html>
@@ -51,7 +51,7 @@ So the project is built as a unified system:
 3. If the mirror misses, Proton Pulse falls back to live ProtonDB detailed data.
 4. If detailed data still is not available, the plugin can still use live summary data as a truth check and diagnostic trail.
 
-That layered approach is what makes the plugin more than “just open ProtonDB in a sidebar.” It is trying to be a dependable Steam Deck tool, not a thin wrapper around a website.
+That layered approach is what makes the plugin more than “just open ProtonDB in a sidebar.” It is trying to be a dependable Steam Deck tool, not a thin wrapper around a website. Eventually, I would like to implement an additional Supabase DB/table for an anonymous/or authenticated open-source reports system (due to the closed nature of ProtonDB).
 
 ## Why The Data Pipeline Matters
 
@@ -81,11 +81,15 @@ For me, this is one of the most interesting parts of the project. ProtonDB is in
 The main path is not “open the plugin and browse settings.” The main path is:
 
 1. turn on the Deck
-2. go to a game you actually want to play
-3. open Proton Pulse from that game
-4. inspect good matching reports
-5. apply or tweak launch options
-6. get back to playing
+1. go to a game you actually want to play or use the context menu item "ProtonDB Config" to open Proton Pulse from that game
+1. The main "managed this game" tab in the main UI automatically parses your system information, matching as closely as possible, sorting Proton configs (much like Steam > Controller templates, which inspired this bit), and presenting filterable cards with a short summary, rating, and vote count
+1. The user can open up the config, with a live current/proposed launch config, including a "our system" button that does a side-by-side to to show how the config matches up to the user's system. If the user chooses the edit button, They can modify any field, include the proton version, which if chosen (beyond the default), it will automatically start downloading the required proton version. These versions are labeled and sourced from the system as well, you know if it's an "unmodifable / should not touch" Valve version of Proton. Clear/reset buttons to return to the original state. This area also allows you do submit the edited config to ProtonDB (disabled if no edits made). Submitting will allow the user to copy the formatted info and submit to protonDB
+1. If the user wants to come back to an old config, they can use the Manage configurations tab that will allow them to create their own config (proton selection as well), + toggle common options. A floating preview line at the top shows exactly what is going to be applied. This allows also non-steam games to be handled.
+1. If the user wants to, they can to to the compatibility tools tab to managed Proton/ProtonGE, including a "rolling release / latest" pseudo "Proton-GE-Latest". At the bottom are overflow versions and the option to install a custom Proton/Wine from a ZIP file via a file picker. 
+1. If they get any errors, the logs view tab shows a snippet, plus a button to open up a scroll-able modal to view the entire log. This modal also allows you to jump to the bottom, or directly copy logs (see later on that)
+1. The settings menu for them holds the language selection (10 languages fully translated, change on the fly/update automatically, no refresh needed), Debug log toggle, toast notification control, and advanced settings to control the active/loaded CDN (backend data) cache. 
+1. get back to playing
+1. If the user has an issue, they can use the about tab to jump to github / select a prefilled issue template, which includes a log snippet and their system information. This allows them to easily connect with me and show what is going on without the need to open up their laptop. 
 
 That is the heart of the plugin. The rest of the UI exists to support that loop.
 
@@ -234,3 +238,9 @@ I will fill in the remaining gaps from here, but this should already give a stro
 - a Steam Deck-native ProtonDB workflow
 - a practical Linux gaming tool
 - and a project that treats the data pipeline and the Decky UI as one connected system
+
+## Future stuff....
+
+FUuuutuuurrrr....
+
+* I'd like to also start building out a CDN-backed (not github pages ha) open system for submissions (only custom allowed, or copies of ProtonDB reports to avoid conflicts), much like https://www.steaminputdb.com/. The goal is a completely open system that all can use.
