@@ -12,6 +12,10 @@ The goal of this project is simple: bring that whole loop into the Steam UI itse
 
 I built it from the perspective of somebody who genuinely likes Linux gaming, likes what Proton and ProtonDB have made possible, and wants the Steam Deck experience to feel tighter, faster, and a little less duct-taped together.
 
+BUILDING STUFF and more cool stuff
+
+The project has careful unit and integ tests, with smoke testing done for every release on my Steam deck. The Makfile is also very thought out, with building, releasing, and on-device debugging flows (bc Makefiles rule). The build also will fail if the language support drops below 90%, ensuring additional quality checks. The automated screenshot suite via `LANG=all make capture-project-screenshots` auto uploads to the project wiki, providing screenshots for international users to point towards if there is gaps in translations. 
+
 ## Table of Contents
 
 - [What Makes The Data Side Work](#what-makes-the-data-side-work)
