@@ -13,6 +13,7 @@ Decky Proton Pulse is a [Decky Loader](https://github.com/SteamDeckHomebrew/deck
 | [[Scoring Algorithm]] | How reports are weighted and ranked |
 | [[API Reference]] | Python callables and TypeScript interfaces |
 | [[Supabase Voting]] | Current Supabase table, grants, RLS, and client-key setup for report voting |
+| [[Steam Auth Flow]] | GitHub Pages Steam sign-in flow, callback behavior, regression notes, and deployment checklist |
 | [[ProtonDB Data Resolution]] | Current findings on app ID resolution, mirror misses, and live ProtonDB fallback |
 | [[Data Cache and Metrics]] | Local data caching, startup prefetch, and performance instrumentation |
 | [[Data Pipeline]] | CI/CD architecture for the proton-pulse-data GitHub Pages mirror, probe-backfill performance bug and fix |
