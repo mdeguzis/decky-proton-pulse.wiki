@@ -1,106 +1,122 @@
-# Supabase Voting
+# Supabase Schema
 
-This page describes the current Supabase setup for Proton Pulse report voting.
+This page documents the current Supabase tables used by Proton Pulse.
 
-## Current Model
+---
 
-Right now the plugin uses a public Supabase client key from the frontend and stores votes in `public.report_votes`.
+## Tables
 
-- Client file: `src/lib/voting.ts`
-- Vote table: `public.report_votes`
-- Aggregate view: `public.report_vote_totals`
-- Current identity model: hashed `voter_id`
+### `public.user_configs`
 
-This is still a frontend-only voting flow. There is no server-side secret in the plugin.
+Pulse-native compatibility reports submitted via the **web app**. One report per user per game (enforced by unique constraint on `client_id + app_id`).
 
-## Table Shape
+> Migration: `supabase/migrations/20260410_create_user_configs.sql`
 
-```sql
-create table if not exists public.report_votes (
-  voter_id text not null,
-  app_id text not null,
-  report_key text not null,
-  vote smallint not null,
-  voted_at timestamp with time zone not null default now(),
-  updated_at timestamp with time zone not null default now(),
-  primary key (voter_id, app_id, report_key)
-);
+| Column | Type | Notes |
+|---|---|---|
+| `id` | `bigint` (identity PK) | Auto-incrementing report ID |
+| `client_id` | `text` | Anonymous browser client ID (hashed) |
+| `app_id` | `text` | Steam App ID |
+| `title` | `text` | Game title |
+| `cpu` | `text` | CPU model string |
+| `gpu` | `text` | GPU model string |
+| `gpu_driver` | `text` | GPU driver version |
+| `gpu_vendor` | `text` | `nvidia` / `amd` / `intel` / `other` |
+| `ram` | `text` | e.g. `16 GB` |
+| `os` | `text` | Constrained enum (see below) |
+| `kernel` | `text` | Kernel version string |
+| `proton_version` | `text` | e.g. `Proton 9.0-4`, `GE-Proton9-15` |
+| `duration` | `text` | Play duration; default `unreported` |
+| `rating` | `text` | `platinum` / `gold` / `silver` / `bronze` / `borked` |
+| `notes` | `text` | Free-text notes |
+| `launch_options` | `text` | Steam launch options string |
+| `enabled_vars` | `jsonb` | Map of enabled environment variables |
+| `confidence_score` | `smallint` | 0–200; null if not computed |
+| `source` | `text` | `proton-pulse` (web) or `web-linux` / `web-windows` / `web-macos` / `web-steamdeck` |
+| `created_at` | `timestamptz` | Insert time |
 
-create index if not exists idx_report_votes_app
-  on public.report_votes (app_id);
-```
+**Check constraints:** `rating`, `os`, `proton_version` (regex), `ram` (regex), `gpu_vendor`, `source`, `confidence_score` range.
 
-## Totals View
+**Unique constraint:** `(client_id, app_id)` — one report per browser per game.
 
-```sql
-create or replace view public.report_vote_totals as
-select
-  app_id,
-  report_key,
-  coalesce(sum(case when vote = 1 then 1 else 0 end), 0)::integer as upvotes,
-  coalesce(sum(case when vote = -1 then 1 else 0 end), 0)::integer as downvotes
-from public.report_votes
-group by app_id, report_key;
-```
+---
 
-## Grants
+### `public.user_proton_configs`
 
-The public client flow needs:
+Proton configs saved and synced by the **Decky Plugin**. One config per `voter_id + app_id`, upserted on conflict.
 
-```sql
-grant usage on schema public to anon, authenticated;
+| Column | Type | Notes |
+|---|---|---|
+| `id` | `bigint` (BIGSERIAL) | Auto-incrementing config ID |
+| `voter_id` | `text` | Anonymous plugin voter ID (hashed device ID) |
+| `app_id` | `integer` | Steam App ID |
+| `app_name` | `text` | Game title at sync time |
+| `config` | `jsonb` | Full `TrackedConfig` blob (see below) |
+| `updated_at` | `timestamptz` | Last upsert time |
 
-grant select, insert, update on table public.report_votes to anon, authenticated;
-grant select on table public.report_vote_totals to anon, authenticated;
-```
+**Primary key:** `(voter_id, app_id)`
 
-## RLS
+#### `config` JSON blob (`TrackedConfig`)
 
-If RLS is enabled on `report_votes`, the current flow also needs policies like:
+Defined in `src/lib/trackedConfigs.ts`:
 
-```sql
-alter table public.report_votes enable row level security;
+| Field | Type | Notes |
+|---|---|---|
+| `appId` | `number` | Steam App ID |
+| `appName` | `string` | Game title |
+| `profileName` | `string` | Config profile name (empty = unnamed) |
+| `protonVersion` | `string` | Applied Proton version |
+| `launchOptions` | `string` | Steam launch options |
+| `enabledVars` | `Record<string, string>` | Enabled env vars |
+| `appliedAt` | `number` | Unix timestamp of last apply |
+| `source` | `string` | `protondb` / `protondb-local` / `user` |
+| `isEdited` | `boolean?` | `true` if a ProtonDB config was modified |
+| `cpu` | `string?` | CPU at apply time |
+| `gpu` | `string?` | GPU at apply time |
+| `gpuVendor` | `string?` | `nvidia` / `amd` / `intel` / `other` |
+| `gpuDriver` | `string?` | GPU driver at apply time |
+| `ram` | `string?` | RAM at apply time |
+| `os` | `string?` | OS at apply time |
+| `kernel` | `string?` | Kernel at apply time |
+| `isNonSteam` | `boolean?` | `true` for non-Steam games |
 
-create policy "public read votes"
-on public.report_votes
-for select
-to anon, authenticated
-using (true);
+---
 
-create policy "public insert votes"
-on public.report_votes
-for insert
-to anon, authenticated
-with check (true);
+### `public.user_plugin_settings`
 
-create policy "public update votes"
-on public.report_votes
-for update
-to anon, authenticated
-using (true)
-with check (true);
-```
+Per-user plugin settings synced by the Decky Plugin (bookmarks, preferences, etc.).
 
-These policies match the current `voter_id` browser flow. They are not the final design.
+> SQL: `docs/dev/user_plugin_settings.sql`
 
-## Keys
+| Column | Type | Notes |
+|---|---|---|
+| `voter_id` | `text` | Anonymous plugin voter ID |
+| `plugin_id` | `text` | Default `proton-pulse` |
+| `payload` | `jsonb` | `LocalDataBackupPayload` blob |
+| `updated_at` | `timestamptz` | Last upsert time |
 
-The plugin uses a Supabase publishable key. That key is safe to embed in the client.
+**Primary key:** `(voter_id, plugin_id)`
 
-Do not put these in the plugin:
+---
 
-- `service_role`
-- `sb_secret`
+## Grants & RLS
 
-Those are server-side secrets and must stay out of the frontend.
+All tables use the Supabase publishable (anon) key — no server-side secret is ever embedded in the plugin or web app.
 
-## Planned Next Step
+### `user_configs`
+- `anon`, `authenticated`: `SELECT`, `INSERT`
+- RLS enabled; policies allow public read and insert
 
-The better long-term setup is:
+### `user_proton_configs`
+- `anon`, `authenticated`: `SELECT`, `INSERT`, `UPDATE`
+- Upserted via `Prefer: resolution=merge-duplicates` on `voter_id,app_id`
 
-- enable Supabase anonymous auth
-- sign in anonymously from the plugin
-- store `user_id uuid`
-- use `auth.uid()` in RLS policies
+### `user_plugin_settings`
+- `anon`, `authenticated`: `SELECT`, `INSERT`, `UPDATE`
+- DELETE explicitly denied by RLS policy
 
-That gives the app a real anonymous user identity and a cleaner security model than the current local hash.
+---
+
+## Identity Model
+
+Both the plugin and anonymous web submissions use a **hashed anonymous ID** stored in `localStorage` / Decky settings. No personally-identifying information is stored. Steam-authenticated web users are identified by their Supabase `auth.uid()` (stored as `voter_id` / `client_id` after login).
