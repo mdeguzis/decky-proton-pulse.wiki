@@ -1,5 +1,305 @@
 # API Reference
 
+This page covers all external APIs used by Proton Pulse: the Supabase REST layer, the plugin's Python callables, and the Steam CEF APIs.
+
+---
+
+## Supabase REST API
+
+**Base URL:** `https://ilsgdshkaocrmibwdezk.supabase.co/rest/v1`  
+**Anon key:** `sb_publishable_3Oqhm4JneafJNQw9BuUaxw_L9qZa-5V` (safe to embed in client)
+
+All requests carry:
+```
+apikey: <anon key>
+Authorization: Bearer <anon key>   (or Bearer <session.access_token> for authenticated web requests)
+```
+
+---
+
+### `user_configs` — Pulse native reports (web)
+
+One row per `client_id + app_id`. Source of truth for reports submitted via the web app.
+
+#### GET — fetch reports for a game
+```
+GET /user_configs
+  ?app_id=eq.{appId}
+  &select=id,client_id,app_id,title,cpu,gpu,gpu_driver,gpu_vendor,ram,os,kernel,
+          proton_version,rating,duration,notes,vram_mb,created_at,source
+  &order=created_at.desc
+```
+Used by: `app.js → fetchNativeReports()`
+
+#### GET — report count (home stat)
+```
+GET /user_configs?select=count
+Headers: Prefer: count=exact
+```
+Used by: `index.js → loadPulseStats()`
+
+#### POST — submit / upsert report
+```
+POST /user_configs?on_conflict=client_id,app_id
+Headers: Prefer: resolution=merge-duplicates,return=minimal
+         Authorization: Bearer {session.access_token}
+Body: {
+  client_id, app_id, title,
+  cpu, gpu, gpu_driver, gpu_vendor, ram, os, kernel,
+  proton_version, duration, rating, notes, launch_options,
+  enabled_vars, confidence_score, source, vram_mb
+}
+```
+Used by: `app.js → submitReport()` (web, authenticated)  
+Used by: `src/lib/userConfigs.ts → submitUserConfig()` (plugin, adds `cpu_cores`, `display_resolution`, `steam_deck_model`)
+
+#### DELETE — user deletes own report
+```
+DELETE /user_configs
+  ?client_id=eq.{clientId}&app_id=eq.{appId}
+Headers: x-client-id: {clientId}
+```
+Used by: `app.js` delete-report-btn, `src/lib/userConfigs.ts → deleteMyReport()`
+
+---
+
+### `user_proton_configs` — plugin-synced configs
+
+One row per `voter_id + app_id`. Stores the full `TrackedConfig` JSON blob.
+
+#### GET — home page recent configs
+```
+GET /user_proton_configs
+  ?select=id,voter_id,app_id,app_name,config,updated_at
+  &order=updated_at.desc
+```
+Used by: `app.js → renderHomePage()`
+
+#### GET — search configs
+```
+GET /user_proton_configs
+  ?select=id,voter_id,app_id,app_name,config,updated_at
+  &order=updated_at.desc&limit=60
+  &or=(app_id.eq.{q},app_name.ilike.*{q}*)   // numeric query
+  &app_name=ilike.*{q}*                        // text query
+```
+Used by: `app.js → fetchMatchingPulseConfigs()`
+
+#### GET — configs for a specific game
+```
+GET /user_proton_configs
+  ?app_id=eq.{appId}
+  &select=id,voter_id,app_id,app_name,config,updated_at
+  &order=updated_at.desc
+```
+Used by: `app.js → fetchSupabase()`
+
+#### GET — fetch own configs (plugin)
+```
+GET /user_proton_configs
+  ?select=voter_id,app_id,app_name,config,updated_at
+  &voter_id=eq.{voterId}
+```
+Used by: `src/lib/cloudSync.ts → fetchCloudConfigs()`
+
+#### GET — check cloud backup exists (plugin)
+```
+GET /user_proton_configs
+  ?select=app_id&voter_id=eq.{voterId}&limit=1
+Headers: Range: 0-0
+```
+Used by: `src/lib/cloudSync.ts → checkHasCloudBackup()`
+
+#### POST — push / upsert config (plugin)
+```
+POST /user_proton_configs?on_conflict=voter_id,app_id
+Headers: Prefer: resolution=merge-duplicates,return=minimal
+Body: { voter_id, app_id, app_name, config: TrackedConfig, updated_at }
+```
+Used by: `src/lib/cloudSync.ts → pushConfig()`
+
+#### DELETE — user deletes own config
+```
+DELETE /user_proton_configs
+  ?voter_id=eq.{voterId}&app_id=eq.{cfgAppId}
+Headers: x-client-id: {voterId}
+```
+Used by: `app.js` delete-cfg-btn
+
+---
+
+### `report_votes` — per-user votes on reports/configs
+
+One row per `voter_id + app_id + report_key`.
+
+`report_key` format:
+- Reports: `{timestamp}:{gpu.slice(0,20)}:{protonVersion.slice(0,15)}`
+- Configs: `cfg:{configId}`
+
+#### GET — fetch user's votes for a game
+```
+GET /report_votes
+  ?voter_id=eq.{voterId}&app_id=eq.{appId}
+  &select=report_key,vote
+```
+Used by: `app.js → fetchUserVotes()`
+
+#### GET — fetch single existing vote (plugin)
+```
+GET /report_votes
+  ?select=vote&voter_id=eq.{voterId}&app_id=eq.{appId}&report_key=eq.{reportKey}
+Headers: Accept: application/vnd.pgrst.object+json
+```
+Used by: `src/lib/voting.ts → fetchExistingVote()`
+
+#### POST — create new vote
+```
+POST /report_votes?on_conflict=voter_id,app_id,report_key
+Headers: Prefer: resolution=merge-duplicates,return=minimal
+Body: { voter_id, app_id: string, report_key, vote: 1 | -1 }
+```
+Used by: `app.js → castVote()`, `src/lib/voting.ts → submitVote()`
+
+#### PATCH — change existing vote
+```
+PATCH /report_votes
+  ?voter_id=eq.{voterId}&app_id=eq.{appId}&report_key=eq.{reportKey}
+Headers: Prefer: return=minimal
+Body: { vote: 1 | -1 }
+```
+Used by: `app.js → castVote()`, `src/lib/voting.ts → submitVote()`
+
+---
+
+### `report_vote_totals` — aggregated vote counts (read-only view)
+
+#### GET — vote totals for a game
+```
+GET /report_vote_totals
+  ?app_id=eq.{appId}
+  &select=report_key,upvotes,downvotes
+```
+Used by: `app.js → fetchVotes()`, `src/lib/voting.ts → getVoteTotals()`
+
+---
+
+### `user_plugin_settings` — per-user plugin settings backup
+
+One row per `voter_id + plugin_id`.
+
+#### POST — push settings
+```
+POST /user_plugin_settings?on_conflict=voter_id,plugin_id
+Headers: Prefer: resolution=merge-duplicates,return=minimal
+Body: { voter_id, plugin_id: "proton-pulse", payload: LocalDataBackupPayload, updated_at }
+```
+Used by: `src/lib/cloudSync.ts → pushPluginSettings()`
+
+#### GET — fetch settings
+```
+GET /user_plugin_settings
+  ?select=voter_id,plugin_id,payload,updated_at
+  &voter_id=eq.{voterId}&plugin_id=eq.proton-pulse&limit=1
+Headers: Range: 0-0
+```
+Used by: `src/lib/cloudSync.ts → fetchCloudPluginSettings()`
+
+---
+
+### `config_playtime` — per-session playtime tracking (plugin)
+
+#### POST — record session start
+```
+POST /config_playtime
+Headers: Prefer: return=representation
+Query: ?select=id
+Body: {
+  voter_id, app_id, config_key, proton_version, source,
+  session_start: ISO8601, duration_minutes: 0
+}
+```
+
+#### PATCH — update session end
+```
+PATCH /config_playtime?id=eq.{rowId}
+Headers: Prefer: return=minimal
+Body: { session_end: ISO8601, duration_minutes: number }
+```
+
+#### POST — insert completed session (fallback, no row ID)
+```
+POST /config_playtime
+Headers: Prefer: return=minimal
+Body: { voter_id, app_id, config_key, proton_version, source,
+        session_start, session_end, duration_minutes }
+```
+
+Used by: `src/lib/playtime.ts`
+
+---
+
+### `config_playtime_totals` — aggregated playtime (read-only view)
+
+```
+GET /config_playtime_totals
+  ?app_id=eq.{appId}
+  &select=config_key,total_minutes,session_count,unique_players
+```
+Used by: `src/lib/playtime.ts → getConfigPlaytimeTotals()`
+
+---
+
+### Edge Function: `steam-callback`
+
+**URL:** `https://ilsgdshkaocrmibwdezk.supabase.co/functions/v1/steam-callback`
+
+Handles the Steam OpenID return leg:
+1. Verifies the OpenID assertion against `https://steamcommunity.com/openid/login`
+2. Fetches the Steam profile from the Steam Web API
+3. Uses the **service role key** (server-side only) to upsert a Supabase Auth user keyed by `steam_{steamId}@steam.protonpulse.local`
+4. Returns `access_token` + `refresh_token` in the redirect URL fragment
+
+Auth level: service role (never expose this key client-side).
+
+---
+
+## Table Summary
+
+| Table | GET | POST | PATCH | DELETE | Who |
+|---|---|---|---|---|---|
+| `user_configs` | ✓ | ✓ | — | ✓ | Web + Plugin |
+| `user_proton_configs` | ✓ | ✓ | — | ✓ | Web + Plugin |
+| `report_votes` | ✓ | ✓ | ✓ | — | Web + Plugin |
+| `report_vote_totals` | ✓ | — | — | — | Web + Plugin |
+| `user_plugin_settings` | ✓ | ✓ | — | — | Plugin |
+| `config_playtime` | — | ✓ | ✓ | — | Plugin |
+| `config_playtime_totals` | ✓ | — | — | — | Plugin |
+
+---
+
+## Running Supabase Commands Locally
+
+The Supabase CLI binary does not run on Android/Termux (requires a non-PIE Linux environment). Use the REST API directly via `curl` or the `psql`/`pg_dump` tools installed by `make install-pg`.
+
+**Ad-hoc REST queries:**
+```bash
+SB="https://ilsgdshkaocrmibwdezk.supabase.co/rest/v1"
+KEY="sb_publishable_3Oqhm4JneafJNQw9BuUaxw_L9qZa-5V"
+
+# count reports
+curl -s -H "apikey: $KEY" -H "Prefer: count=exact" "$SB/user_configs?select=count"
+
+# fetch configs for a game
+curl -s -H "apikey: $KEY" "$SB/user_proton_configs?app_id=eq.1245620&select=app_name,config"
+```
+
+**Database backup** (`SUPABASE_DB_URL` from Supabase dashboard → Settings → Database → URI):
+```bash
+SUPABASE_DB_URL='postgresql://...' make backup-supabase
+```
+
+---
+
 ## Python Callables
 
 These methods are defined in `main.py` and callable from TypeScript via `callable()` from `@decky/api`.
@@ -15,36 +315,28 @@ const getSystemInfo = callable<[], SystemInfo>('get_system_info');
 Returns:
 ```typescript
 {
-  cpu: string | null;           // e.g. "AMD Ryzen 9 9950X3D"
-  ram_gb: number | null;        // e.g. 64
-  gpu: string | null;           // e.g. "NVIDIA GeForce RTX 5080"
+  cpu: string | null;
+  ram_gb: number | null;
+  gpu: string | null;
   gpu_vendor: 'nvidia' | 'amd' | 'intel' | 'other' | null;
   driver_version: string | null;
   kernel: string | null;
   distro: string | null;
-  proton_custom: string | null; // name of custom Proton tool if detected
+  proton_custom: string | null;
 }
 ```
-
-Any field that fails detection is `null`. Never throws.
 
 ---
 
 ### `fetch_protondb_summary(app_id: string) -> ProtonDBSummary | {}`
 
-Fetches the ProtonDB summary for a game. Used for the badge.
-
-```typescript
-const fetchSummary = callable<[app_id: string], ProtonDBSummary>('fetch_protondb_summary');
-```
-
-Returns empty object `{}` on 404 or network error. Cached per `app_id` for the session.
+Fetches the ProtonDB summary for a game. Returns `{}` on 404 or network error. Cached per `app_id`.
 
 ```typescript
 interface ProtonDBSummary {
-  score: number;                // float 0.0-1.0
-  tier: ProtonRating;           // e.g. "platinum"
-  total: number;                // total report count
+  score: number;
+  tier: ProtonRating;
+  total: number;
   trendingTier: ProtonRating;
   bestReportedTier: ProtonRating;
   confidence: string;
@@ -55,95 +347,34 @@ interface ProtonDBSummary {
 
 ### `fetch_protondb_reports(app_id: string) -> ProtonDBReport[]`
 
-Fetches full reports for a game. Used when the modal opens.
-
-```typescript
-const fetchReports = callable<[app_id: string], ProtonDBReport[]>('fetch_protondb_reports');
-```
-
-Returns `[]` on 404 or error. Retries on 429 with exponential backoff (2s, 4s, 8s × 3). Cached per `app_id` for the session.
-
-```typescript
-interface ProtonDBReport {
-  timestamp: number;      // Unix seconds
-  rating: ProtonRating;
-  protonVersion: string;  // e.g. "GE-Proton9-7", "Proton 9.0"
-  notes: string;
-  responses: {
-    gpu?: string;
-    gpuDriver?: string;
-    os?: string;
-    ram?: number;
-    kernel?: string;
-    cpu?: string;
-  };
-}
-```
-
-> **Note:** Field names were verified against the live ProtonDB API during Phase 1 development. The full reports endpoint (`/api/v1/reports/app/{id}`) was unavailable during automated testing - verify on-device before release.
+Returns `[]` on error. Retries on 429 with exponential backoff (2s, 4s, 8s × 3). Cached per `app_id`.
 
 ---
 
 ### `is_game_running() -> bool`
 
-Returns `true` if any game is currently running (checked via `pgrep -f SteamLaunch`).
-
-```typescript
-const isGameRunning = callable<[], boolean>('is_game_running');
-```
-
-Polled every 5 seconds by the `Content` component to update button state.
+Returns `true` if any game is running (`pgrep -f SteamLaunch`). Polled every 5 s.
 
 ---
 
 ### `set_log_level(level: string) -> bool`
 
-Sets the Python logger level at runtime. Accepted values: `"DEBUG"`, `"INFO"`, `"WARNING"`, `"ERROR"`.
-
-```typescript
-const setLogLevel = callable<[level: string], boolean>('set_log_level');
-```
+Accepted values: `"DEBUG"`, `"INFO"`, `"WARNING"`, `"ERROR"`.
 
 ---
 
 ### `get_log_contents() -> str`
 
-Returns the last 200 lines of `/tmp/decky-proton-pulse.log` as a single string. Returns `""` if the log file doesn't exist.
-
-Called internally by `LogViewer` every 3 seconds.
+Returns last 200 lines of `/tmp/decky-proton-pulse.log`. Called by `LogViewer` every 3 s.
 
 ---
 
-## TypeScript Types
-
-All types are in `src/types.ts`.
-
-```typescript
-type GpuVendor = 'nvidia' | 'amd' | 'intel' | 'other';
-type ProtonRating = 'platinum' | 'gold' | 'silver' | 'bronze' | 'borked' | 'pending';
-type GpuTier = 'nvidia' | 'amd' | 'intel' | 'unknown';
-
-interface ScoredReport extends ProtonDBReport {
-  score: number;
-  gpuTier: GpuTier;
-  recencyDays: number;
-}
-
-interface TieredReports {
-  nvidia: ScoredReport[];
-  amd: ScoredReport[];
-  other: ScoredReport[];  // intel + unknown combined
-}
-```
-
 ## CEF APIs Used
 
-These are Steam-internal JavaScript APIs available in the CEF context. They are not imported - they exist on the `SteamClient` global provided by `@decky/ui`.
-
 | API | Usage |
-|-----|-------|
+|---|---|
 | `SteamClient.Apps.SetAppLaunchOptions(appId, options)` | Apply or clear launch options |
-| `SteamClient.Apps.GetAppOverviewByAppID(appId)` | Get game display name from appId |
-| `SteamClient.GameSessions.GetRunningApps()` | Check if any game is running |
+| `SteamClient.Apps.GetAppOverviewByAppID(appId)` | Get game display name |
+| `SteamClient.GameSessions.GetRunningApps()` | Check if a game is running |
 
-> These APIs are unofficial and may change between Steam updates. Type stubs in `@decky/ui` may be incomplete - use `as any` casts where the TypeScript compiler complains.
+These are unofficial Steam-internal APIs. Type stubs in `@decky/ui` may be incomplete — use `as any` where the compiler complains.
