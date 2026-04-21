@@ -32,11 +32,8 @@ From `/home/mike/src/decky-proton-pulse-project/decky-proton-pulse`:
 
 ```bash
 git status
-./node_modules/.bin/tsc --noEmit
-./node_modules/.bin/rollup -c
-npm test
-UV_CACHE_DIR=/tmp/uv-cache uv run mypy
-UV_CACHE_DIR=/tmp/uv-cache uv run pylint tests/test_plugin.py
+make coverage
+make build
 git add <files>
 git commit -m "<message>"
 git push origin <branch>
@@ -179,11 +176,9 @@ From `decky-proton-pulse`:
 ```bash
 git status
 git log --oneline --decorate -5
-./node_modules/.bin/tsc --noEmit
-./node_modules/.bin/rollup -c
-npm test
-UV_CACHE_DIR=/tmp/uv-cache uv run mypy
-UV_CACHE_DIR=/tmp/uv-cache uv run pylint tests/test_plugin.py
+make coverage
+make build
+DECK_IP=$(cat ~/.deckip) make deploy-reload
 ```
 
 From `decky-plugin-database`:

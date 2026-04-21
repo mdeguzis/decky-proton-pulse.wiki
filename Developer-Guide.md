@@ -24,26 +24,36 @@ See [[On-Device Test Plan]] for the full manual test checklist to run after depl
 
 | Tool | Version | Notes |
 |------|---------|-------|
-| Node.js | v16.14+ | Required for frontend build |
-| pnpm | v9 | **Must be v9** - other versions break Decky CI |
+| Node.js | 24 | Required for frontend build; pinned in `mise.toml` and GitHub Actions |
+| pnpm | v9+ | CI installs pnpm 9 explicitly; newer local pnpm versions are fine with the current lockfile |
 | Python | 3.x | For backend and tests |
 | uv | latest | Python environment/package manager |
 | Docker | any | Only needed for compiled backends (C/Rust/Go) - not required for this plugin |
 | SSH access | - | Required for on-device testing |
 
-### Install pnpm v9
+### Install the pinned toolchain
 
 ```bash
-sudo npm i -g pnpm@9
+make setup
 ```
+
+That uses `mise.toml` for Node/Python/uv, installs frontend dependencies, and syncs Python dev dependencies.
 
 Verify:
+
 ```bash
-pnpm --version   # must be 9.x
-node --version   # must be v16.14+
+node --version   # should be v24.x
+pnpm --version   # should be 9.x or newer
+uv --version
 ```
 
-### Install uv (Python)
+If you need to force a command through the pinned Node runtime:
+
+```bash
+mise exec node@24 -- corepack pnpm build
+```
+
+### Optional manual uv install
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -61,7 +71,7 @@ cd decky-proton-pulse
 Install dependencies and do an initial build:
 
 ```bash
-make setup   # pnpm i + uv sync --group dev
+make setup   # pinned toolchain, pnpm deps, and Python deps
 make build   # compile frontend -> dist/index.js
 ```
 
@@ -190,21 +200,38 @@ make clean   # removes dist/
 make test       # Python + TypeScript
 make test-py    # Python only  (uv run --group dev python -m pytest)
 make test-ts    # TypeScript only  (vitest)
+make coverage   # full coverage gate and badge generation
 ```
 
 ### TypeScript Tests (vitest)
 
-Tests live in `src/lib/scoring.test.ts` and cover the scoring engine.
+Tests live beside the TypeScript modules they cover.
 
-Expected output: **9 tests passing**.
+Current baseline: **511 tests passing**.
 
 ### Python Tests (pytest)
 
 Tests live in `tests/` and cover logger, system detection, and ProtonDB fetcher (with mocked HTTP).
 
-Expected output: **17 tests passing**.
+Current baseline: **139 tests passing**.
 
 The `tests/conftest.py` file mocks the `decky` module, which is only available inside the Steam Deck's Decky runtime - this allows pytest to import `main.py` without a real Steam install.
+
+### CI
+
+GitHub Actions builds use Node 24 and set:
+
+```yaml
+FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+```
+
+That keeps both our build runtime and GitHub JavaScript actions on Node 24 before GitHub flips the hosted runner default.
+
+Coverage rules:
+
+- Overall TypeScript coverage: `90%`
+- Overall Python coverage: `90%`
+- Pull request changed-line coverage: `95%`
 
 ---
 
@@ -359,8 +386,6 @@ ssh deck@$DECK "sudo systemctl restart plugin_loader"
 
 ---
 
-## Remote CEF Debugging
-
 ## UI Screenshot Flow
 
 The wiki gallery is intended to read like a guided product walkthrough, not an alphabetical asset dump.
@@ -423,18 +448,26 @@ UV_CACHE_DIR=/tmp/uv-cache uv run python scripts/publish_screenshots_to_wiki.py 
 - Settings advanced cache/performance section
   Reason: the current gallery shows the settings shell and cache manager, but not the metrics box and cache coverage stats that now matter operationally.
 
+## Remote CEF Debugging
+
 The Steam Deck runs a full Chromium Embedded Framework (CEF) context. You can debug the plugin frontend with Chrome DevTools over the network.
+
+### Bootstrap Remote Dev Helpers
+
+Run this once per Deck:
+
+```bash
+make setup-remote-dev DECK_IP=$(cat ~/.deckip)
+```
+
+That installs a narrow sudoers rule, enables CEF remote debugging, enables Decky live reload, and restarts `plugin_loader`.
+
+After this, deploy/reload and CEF helper targets should not ask for a Deck sudo password.
 
 ### Enable Remote Debugging
 
-**Via Decky UI (easiest):**
-Decky Settings -> Enable "Allow Remote CEF Debugging"
-
-**Via SSH (manual):**
 ```bash
-ssh deck@192.168.1.x "touch ~/.steam/steam/.cef-enable-remote-debugging"
-# Restart Steam for it to take effect
-ssh deck@192.168.1.x "sudo systemctl restart steam"
+DECK_IP=$(cat ~/.deckip) make cef-debug-enable
 ```
 
 ### Access DevTools
@@ -447,6 +480,14 @@ http://192.168.1.x:8081
 Or use `chrome://inspect` -> Configure -> add `192.168.1.x:8081`.
 
 You'll see a list of CEF pages. Find the Steam page and click **inspect**.
+
+### Save A CEF Capture Pack
+
+```bash
+DECK_IP=$(cat ~/.deckip) make get-cef-capture
+```
+
+The capture lands under `../cef-captures/<timestamp>` and updates `../cef-captures/latest`. Use it with `make get-logs`; the capture shows what CEF exposed, while the logs show what the plugin did.
 
 ### Using the Console
 
