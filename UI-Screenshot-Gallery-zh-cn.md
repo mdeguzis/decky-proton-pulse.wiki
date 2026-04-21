@@ -16,7 +16,7 @@ Default loaded Manage Game view for a supported library title.
 
 ![Manage Game Default](assets/screenshots/zh-cn/manage-game/default.png)
 
-- Captured: `2026-04-10T03:01:09Z`
+- Captured: `2026-04-12T00:38:05Z`
 - Key: `manage-game/default`
 
 ### Manage Game Report Detail
@@ -25,7 +25,7 @@ Manage Game detail view showing the selected report preview and actions.
 
 ![Manage Game Report Detail](assets/screenshots/zh-cn/manage-game/report-detail.png)
 
-- Captured: `2026-04-10T03:01:14Z`
+- Captured: `2026-04-12T00:38:10Z`
 - Key: `manage-game/report-detail`
 
 ### Manage Game Hardware Compare
@@ -34,7 +34,7 @@ Side-by-side comparison between the report hardware and our current system.
 
 ![Manage Game Hardware Compare](assets/screenshots/zh-cn/manage-game/hardware-compare.png)
 
-- Captured: `2026-04-10T03:01:19Z`
+- Captured: `2026-04-12T00:38:14Z`
 - Key: `manage-game/hardware-compare`
 
 ### Manage Game Edit Modal
@@ -43,7 +43,7 @@ Edit modal used to change RAM, notes, and other report-derived launch settings.
 
 ![Manage Game Edit Modal](assets/screenshots/zh-cn/manage-game/edit-modal.png)
 
-- Captured: `2026-04-10T03:01:24Z`
+- Captured: `2026-04-12T00:38:19Z`
 - Key: `manage-game/edit-modal`
 
 ## Manage Configurations
@@ -54,7 +54,7 @@ Manage Configurations screen with profile controls and launch option toggles.
 
 ![Manage Configurations Default](assets/screenshots/zh-cn/manage-configurations/default.png)
 
-- Captured: `2026-04-10T03:01:29Z`
+- Captured: `2026-04-12T00:38:24Z`
 - Key: `manage-configurations/default`
 
 ## Compatibility Tools

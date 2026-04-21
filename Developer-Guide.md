@@ -554,6 +554,77 @@ ssh deck@192.168.1.x "sudo -n systemctl restart plugin_loader"
 - If missing, the plugin hasn't run yet - check the plugin loader journal for startup errors
 - The log viewer polls every 3 seconds; it shows "No logs yet." until the file exists
 
+### Game page button or injected UI patch is missing
+
+When a button, badge, or shortcut patch does not show up on a Steam game page, check these together:
+
+1. the current Steam route
+2. the live DOM in CEF DevTools
+3. Proton Pulse frontend logs
+
+Start with:
+
+```bash
+DECK_IP=192.168.1.x make cef-debug-enable
+DECK_IP=192.168.1.x make get-logs
+```
+
+Then:
+
+1. Open the target game page on the Deck.
+2. On your desktop, open `http://192.168.1.x:8081`.
+3. Pick the Steam CEF target and open DevTools.
+4. In the Elements panel, inspect the action row near the controller and gear icons.
+5. In the Console, verify the current route:
+
+```js
+window.location.pathname
+```
+
+6. Check whether Proton Pulse's injected node already exists:
+
+```js
+document.getElementById('proton-pulse-game-page-shortcut')
+```
+
+7. If it does not exist, inspect the nearby buttons manually:
+
+```js
+[...document.querySelectorAll('button,[role="button"]')]
+  .filter((node) => node instanceof HTMLElement && node.offsetParent !== null)
+  .map((node) => {
+    const rect = node.getBoundingClientRect();
+    return {
+      text: node.textContent?.trim() ?? '',
+      className: node.className,
+      left: Math.round(rect.left),
+      right: Math.round(rect.right),
+      top: Math.round(rect.top),
+      width: Math.round(rect.width),
+      height: Math.round(rect.height),
+    };
+  });
+```
+
+This usually shows whether Steam changed the action row layout or button sizing in a recent client update.
+
+Frontend log lines to look for in `make get-logs` output:
+
+- `Observed focused library app route`
+- `Experimental game page shortcut toggled`
+- `Syncing experimental game page shortcut button`
+- `Experimental game page shortcut anchor not found`
+- `Experimental game page shortcut anchor found`
+- `Experimental game page shortcut inserted`
+
+Interpretation:
+
+- If you never see `Syncing experimental game page shortcut button`, the route hook is not firing.
+- If you see `anchor not found`, Steam's current DOM layout no longer matches the injected-button heuristics.
+- If you see `inserted` but nothing is visible, Steam may be restyling or removing the injected node after insertion.
+
+For that last case, keep DevTools open and watch the Elements panel while moving between game pages.
+
 ### ProtonDB reports endpoint returns 404
 
 The full reports endpoint (`/api/v1/reports/app/{id}`) may be rate-limited or temporarily unavailable from your network. The plugin handles this gracefully with a toast. Try:
