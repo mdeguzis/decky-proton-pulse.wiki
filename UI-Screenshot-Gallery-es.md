@@ -16,7 +16,7 @@ Default loaded Manage Game view for a supported library title.
 
 ![Manage Game Default](assets/screenshots/es/manage-game/default.png)
 
-- Captured: `2026-04-27T16:54:12Z`
+- Captured: `2026-04-27T17:19:35Z`
 - Key: `manage-game/default`
 
 ### Manage Game Report Detail
@@ -25,7 +25,7 @@ Manage Game detail view showing the selected report preview and actions.
 
 ![Manage Game Report Detail](assets/screenshots/es/manage-game/report-detail.png)
 
-- Captured: `2026-04-27T16:54:16Z`
+- Captured: `2026-04-27T17:19:39Z`
 - Key: `manage-game/report-detail`
 
 ### Manage Game Hardware Compare
@@ -34,7 +34,7 @@ Side-by-side comparison between the report hardware and our current system.
 
 ![Manage Game Hardware Compare](assets/screenshots/es/manage-game/hardware-compare.png)
 
-- Captured: `2026-04-27T16:54:21Z`
+- Captured: `2026-04-27T17:19:43Z`
 - Key: `manage-game/hardware-compare`
 
 ### Manage Game Matching Guide
@@ -43,7 +43,7 @@ How Matching Works modal explaining relevance score and per-field comparison thr
 
 ![Manage Game Matching Guide](assets/screenshots/es/manage-game/matching-guide.png)
 
-- Captured: `2026-04-27T16:54:26Z`
+- Captured: `2026-04-27T17:19:48Z`
 - Key: `manage-game/matching-guide`
 
 ### Manage Game System Requirements
@@ -52,7 +52,7 @@ System Requirements modal showing parsed game requirements alongside the hardwar
 
 ![Manage Game System Requirements](assets/screenshots/es/manage-game/system-requirements.png)
 
-- Captured: `2026-04-27T16:54:31Z`
+- Captured: `2026-04-27T17:19:55Z`
 - Key: `manage-game/system-requirements`
 
 ### Manage Game Edit Modal
@@ -61,7 +61,7 @@ Edit modal used to change RAM, notes, and other report-derived launch settings.
 
 ![Manage Game Edit Modal](assets/screenshots/es/manage-game/edit-modal.png)
 
-- Captured: `2026-04-27T16:54:36Z`
+- Captured: `2026-04-27T17:20:02Z`
 - Key: `manage-game/edit-modal`
 
 ### Manage Game Upload Destination
@@ -70,7 +70,7 @@ Upload destination picker offering ProtonDB and Proton Pulse upload paths from t
 
 ![Manage Game Upload Destination](assets/screenshots/es/manage-game/upload-destination.png)
 
-- Captured: `2026-04-27T16:54:40Z`
+- Captured: `2026-04-27T17:20:09Z`
 - Key: `manage-game/upload-destination`
 
 ### Manage Game Launch Option Conflict
@@ -90,7 +90,7 @@ Manage Configurations screen with profile controls and launch option toggles.
 
 ![Manage Configurations Default](assets/screenshots/es/manage-configurations/default.png)
 
-- Captured: `2026-04-27T16:54:44Z`
+- Captured: `2026-04-27T17:20:13Z`
 - Key: `manage-configurations/default`
 
 ### Manage Configurations Config Editor
@@ -99,7 +99,7 @@ Config editor modal for building a reusable launch profile with filtered toggle 
 
 ![Manage Configurations Config Editor](assets/screenshots/es/manage-configurations/config-editor.png)
 
-- Captured: `2026-04-27T16:54:47Z`
+- Captured: `2026-04-27T17:20:17Z`
 - Key: `manage-configurations/config-editor`
 
 ### Manage Configurations Existing Config Editor
@@ -108,7 +108,7 @@ Config editor modal opened on an existing saved profile with launch options and 
 
 ![Manage Configurations Existing Config Editor](assets/screenshots/es/manage-configurations/config-editor-existing.png)
 
-- Captured: `2026-04-27T16:54:52Z`
+- Captured: `2026-04-27T17:20:21Z`
 - Key: `manage-configurations/config-editor-existing`
 
 ### Manage Configurations ProtonDB Submit
@@ -117,7 +117,7 @@ Submit-to-ProtonDB modal with generated system information ready to copy.
 
 ![Manage Configurations ProtonDB Submit](assets/screenshots/es/manage-configurations/protondb-submit.png)
 
-- Captured: `2026-04-27T16:54:57Z`
+- Captured: `2026-04-27T17:20:26Z`
 - Key: `manage-configurations/protondb-submit`
 
 ### Manage Configurations Native Pulse Report
@@ -126,7 +126,7 @@ Native Proton Pulse report modal with hardware, launch options, and report field
 
 ![Manage Configurations Native Pulse Report](assets/screenshots/es/manage-configurations/native-pulse-report.png)
 
-- Captured: `2026-04-27T16:55:02Z`
+- Captured: `2026-04-27T17:20:33Z`
 - Key: `manage-configurations/native-pulse-report`
 
 ### Manage Configurations Upload Preview
@@ -135,7 +135,7 @@ Apply preview modal showing the launch options and detected hardware before savi
 
 ![Manage Configurations Upload Preview](assets/screenshots/es/manage-configurations/upload-preview.png)
 
-- Captured: `2026-04-27T16:55:05Z`
+- Captured: `2026-04-27T17:20:37Z`
 - Key: `manage-configurations/upload-preview`
 
 ### Manage Configurations Custom Toggles
@@ -144,7 +144,7 @@ Custom toggle manager for per-game and global launch option snippets.
 
 ![Manage Configurations Custom Toggles](assets/screenshots/es/manage-configurations/custom-toggle-manager.png)
 
-- Captured: `2026-04-27T16:55:10Z`
+- Captured: `2026-04-27T17:20:42Z`
 - Key: `manage-configurations/custom-toggle-manager`
 
 ## Compatibility Tools
@@ -155,7 +155,7 @@ Compatibility tools screen showing discovered Proton versions and actions.
 
 ![Compatibility Tools Tab](assets/screenshots/es/compatibility-tools/tab.png)
 
-- Captured: `2026-04-27T16:55:14Z`
+- Captured: `2026-04-27T17:20:47Z`
 - Key: `compatibility-tools/tab`
 
 ### Compatibility Tools Release Picker
@@ -164,7 +164,7 @@ Compatibility tools picker focused on Proton release selection.
 
 ![Compatibility Tools Release Picker](assets/screenshots/es/compatibility-tools/release-picker.png)
 
-- Captured: `2026-04-27T16:55:18Z`
+- Captured: `2026-04-27T17:20:52Z`
 - Key: `compatibility-tools/release-picker`
 
 ### Compatibility Tools Install From ZIP
@@ -173,7 +173,7 @@ Archive installer modal for importing a custom compatibility tool from a local f
 
 ![Compatibility Tools Install From ZIP](assets/screenshots/es/compatibility-tools/install-from-zip.png)
 
-- Captured: `2026-04-27T16:55:22Z`
+- Captured: `2026-04-27T17:20:58Z`
 - Key: `compatibility-tools/install-from-zip`
 
 ### Compatibility Tools Active Install
