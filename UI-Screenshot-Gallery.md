@@ -14,7 +14,7 @@ Default loaded Manage Game view for a supported library title.
 
 ![Manage Game Default](assets/screenshots/manage-game/default.png)
 
-- Captured: `2026-04-27T13:13:54Z`
+- Captured: `2026-04-27T16:07:58Z`
 - Key: `manage-game/default`
 
 ### Manage Game Report Detail
@@ -23,7 +23,7 @@ Manage Game detail view showing the selected report preview and actions.
 
 ![Manage Game Report Detail](assets/screenshots/manage-game/report-detail.png)
 
-- Captured: `2026-04-27T13:13:58Z`
+- Captured: `2026-04-27T16:08:01Z`
 - Key: `manage-game/report-detail`
 
 ### Manage Game Hardware Compare
@@ -32,5 +32,5 @@ Side-by-side comparison between the report hardware and our current system.
 
 ![Manage Game Hardware Compare](assets/screenshots/manage-game/hardware-compare.png)
 
-- Captured: `2026-04-27T13:14:01Z`
+- Captured: `2026-04-27T16:08:05Z`
 - Key: `manage-game/hardware-compare`
