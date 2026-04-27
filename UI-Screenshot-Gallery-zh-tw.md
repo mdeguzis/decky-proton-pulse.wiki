@@ -8,7 +8,7 @@ For planned screenshot additions and capture workflow notes, see the Developer G
 
 ## Available Languages
 
-[en](UI-Screenshot-Gallery) | [cs](UI-Screenshot-Gallery-cs) | [de](UI-Screenshot-Gallery-de) | [es](UI-Screenshot-Gallery-es) | [fr](UI-Screenshot-Gallery-fr) | [it](UI-Screenshot-Gallery-it) | [jp](UI-Screenshot-Gallery-ja) | [ko](UI-Screenshot-Gallery-ko) | [nl](UI-Screenshot-Gallery-nl) | [pl](UI-Screenshot-Gallery-pl) | [br](UI-Screenshot-Gallery-pt-br) | [ru](UI-Screenshot-Gallery-ru) | [sv](UI-Screenshot-Gallery-sv) | [th](UI-Screenshot-Gallery-th) | [tr](UI-Screenshot-Gallery-tr) | [uk](UI-Screenshot-Gallery-uk) | [vi](UI-Screenshot-Gallery-vi) | [cn](UI-Screenshot-Gallery-zh-cn) | [tw](UI-Screenshot-Gallery-zh-tw)
+[en](UI-Screenshot-Gallery) | [br](UI-Screenshot-Gallery-pt-br) | [cn](UI-Screenshot-Gallery-zh-cn) | [cs](UI-Screenshot-Gallery-cs) | [de](UI-Screenshot-Gallery-de) | [es](UI-Screenshot-Gallery-es) | [fr](UI-Screenshot-Gallery-fr) | [it](UI-Screenshot-Gallery-it) | [jp](UI-Screenshot-Gallery-ja) | [ko](UI-Screenshot-Gallery-ko) | [nl](UI-Screenshot-Gallery-nl) | [pl](UI-Screenshot-Gallery-pl) | [ru](UI-Screenshot-Gallery-ru) | [sv](UI-Screenshot-Gallery-sv) | [th](UI-Screenshot-Gallery-th) | [tr](UI-Screenshot-Gallery-tr) | [tw](UI-Screenshot-Gallery-zh-tw) | [uk](UI-Screenshot-Gallery-uk) | [vi](UI-Screenshot-Gallery-vi)
 
 ## Settings
 
