@@ -289,3 +289,14 @@ About page with the issue template selector opened for choosing the report type.
 
 - Captured: `2026-04-27T17:09:27Z`
 - Key: `issue-reporting/template-selector`
+
+## About
+
+### About Tab
+
+About page with project summary and project links.
+
+![About Tab](assets/screenshots/ko/about/tab.png)
+
+- Captured: `2026-04-27T17:09:32Z`
+- Key: `about/tab`
