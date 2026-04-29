@@ -196,6 +196,69 @@ Implication:
   - installed tools detected successfully
   - remote release feed unavailable
 
+## Toast Sound Muting Does Not Work Via `playSound` or `info.sound`
+
+Decky Loader's `toaster.toast()` API exposes `playSound?: boolean` and `sound?: number` fields, but neither silences the toast sound in practice. Here is why.
+
+### What Decky actually does
+
+When `toaster.toast(args)` is called, Decky Loader:
+
+1. Defaults `toast.sound = 6` if not set, and `toast.playSound = true` if not set.
+2. Constructs an `info` object that contains `sound: toast.sound` but **does not include `playSound`**.
+3. Calls `window.NotificationStore.ProcessNotification(info, toastData, ToastType.New)`.
+
+The `info` object never contains `playSound`.
+
+### Where the sound actually gets played
+
+When Steam renders the toast, the React component calls:
+
+```js
+useEffect(() => { e && NotificationStore.PlayNotificationSound(e) }, [e])
+```
+
+`PlayNotificationSound(toastData)` does:
+
+```js
+const t = toastData.eType;
+const r = W[t];                  // looks up Steam's hardcoded notification type map
+const i = ChooseSound(r, toastData);
+i && PlayNavSound(i);
+```
+
+`W` is Steam's internal map of notification types. For eType 31 (the Decky default), `W[31]` has `sound: ToastMisc` and no `playSound` field, so `ChooseSound` resolves to `true` and the sound always plays -- regardless of what we put in `info.sound` or `playSound`.
+
+`ChooseSound(e, t)` logic:
+```js
+const r = e.playSound ?? !!e.sound;
+if ((play_sound_on_toast || bCritical) && (typeof r === 'boolean' && r || typeof r === 'function' && r(...)))
+    return e.sound || ...;
+return null;
+```
+
+With `W[31]`: `r = undefined ?? !!(ToastMisc) = true` -- sound plays.
+
+### The working fix
+
+Pass `eType: 40` when sound should be muted. `W[40]` ("Steam Input Action Set") has `playSound: false`:
+
+```js
+W[40] = { showToast: true, playSound: false, eFeature: l.uX, ... }
+```
+
+With eType 40: `r = false ?? ... = false` -- `ChooseSound` returns null, no sound plays.
+
+Decky still shows the toast normally because it uses its own `info` object (with `showToast: true`, your title/body) for rendering. The `eType` only affects the `PlayNotificationSound` lookup.
+
+In `src/lib/notify.ts`:
+
+```ts
+deckyToaster.toast({ ...args, playSound: soundOn, ...(soundOn ? {} : { sound: 0, eType: 40 }) });
+```
+
+`sound: 0` handles the `ChooseSound(info, ...)` path (which uses `info.sound`); `eType: 40` handles the `PlayNotificationSound` path (which uses `W[eType]`).
+
 ## Good Defaults for Future Work
 
 - Build future major screens as one flat content surface first.
