@@ -259,6 +259,36 @@ deckyToaster.toast({ ...args, playSound: soundOn, ...(soundOn ? {} : { sound: 0,
 
 `sound: 0` handles the `ChooseSound(info, ...)` path (which uses `info.sound`); `eType: 40` handles the `PlayNotificationSound` path (which uses `W[eType]`).
 
+## Subtle Row Focus Indicator Pattern
+
+Steam's default `DialogButton` focus styling can be suppressed or invisible depending on inline style overrides. A reliable, visually consistent alternative is a thin colored right-side border tracked via React state.
+
+### Pattern
+
+```tsx
+const [focusedRow, setFocusedRow] = useState<string | null>(null);
+
+<DialogButton
+  onClick={() => {}}
+  onFocus={() => setFocusedRow('row-key')}
+  onBlur={() => setFocusedRow(null)}
+  style={{
+    borderRight: focusedRow === 'row-key' ? '3px solid #1a9fff' : '3px solid transparent',
+  }}
+>
+  ...
+</DialogButton>
+```
+
+- Use a unique string key per row (e.g. `plat-Windows`, `req-0`, `hdr-platform`).
+- `transparent` keeps layout stable -- no reflow when focus changes.
+- Works on section header rows too: make them `DialogButton` with the same pattern instead of a plain `div`.
+- Replace invisible anchor `DialogButton` elements (height:0, opacity:0) with visible focusable section headers so D-pad navigation has no silent gaps.
+
+### Why right side, not left
+
+The left side is used by the current-game highlight indicator (`borderLeft: '3px solid #4c9eff'`). Using the right side avoids collision with that existing affordance.
+
 ## Good Defaults for Future Work
 
 - Build future major screens as one flat content surface first.
