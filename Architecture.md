@@ -28,7 +28,8 @@ decky-proton-pulse/
 |   |   |-- settings.ts              # localStorage helpers
 |   |   \-- pageState.ts             # Navigation state + CustomEvent
 |   \-- patches/
-|       \-- gameContextMenu.tsx      # Context menu injection
+|       |-- gameContextMenu.tsx      # Context menu injection
+|       \-- storePageBadge.tsx       # Floating badge on Steam store pages
 \-- tests/
     |-- conftest.py
     |-- test_logger.py
@@ -52,6 +53,7 @@ The Python backend. Runs in a separate process managed by Decky Loader; communic
 | `set_log_level(level)` | `bool` | Sets Python log level; enables/disables the rotating debug log file |
 | `get_log_contents()` | `str` | Last 200 lines of `plugin.log` |
 | `is_game_running()` | `bool` | Checks for a running SteamLaunch process via `pgrep` |
+| `get_active_store_app_id()` | `int \| None` | Polls CEF DevTools at `localhost:8080/json` for a `store.steampowered.com/app/<id>` target; returns the app ID or `None` |
 
 **System detection helpers** (called once at startup, results cached in `self._system_info`):
 
@@ -96,6 +98,42 @@ Solves the problem of Steam's router keeping `ProtonPulsePage` mounted between v
 - `dispatchNavigate(payload)` - fires `window.CustomEvent('proton-pulse:navigate', { detail })`, which the mounted component listens for to update React state directly
 
 Any code that navigates to `/proton-pulse` (the sidebar button, the context menu) must write to `pageState` first (for cold mount) and call `dispatchNavigate` (for warm re-entry).
+
+---
+
+### `src/patches/storePageBadge.tsx`
+
+Detects when the user is browsing a Steam store game page and injects a floating Proton Pulse icon button into the Steam header bar. Clicking it navigates directly to that game's manage view inside the plugin.
+
+**CEF multi-frame architecture:**
+
+Steam runs multiple CEF targets simultaneously:
+
+| Target | Role |
+|--------|------|
+| `SharedJSContext` | The Decky plugin execution context. Its `document.body` IS the visible Steam UI (it is the top-level window - `window.top === window`). This is where the badge is injected. |
+| `Steam Big Picture Mode` | The visual render surface for the library/game page UI. |
+| `store.steampowered.com/app/...` | A separate CEF target that appears when the user opens a store page via `SteamClient.URL.ExecuteSteamURL('steam://store/<appId>')`. |
+
+Because `SharedJSContext` and BPM share the same DOM, injecting into `document.body` from the plugin context makes the badge appear in the visible Steam UI.
+
+**Why the badge cannot use React:**
+
+Decky uses React 19.1.1 (SP_REACTDOM). In React 19, `createRoot` was moved to `react-dom/client` and is not exposed on `SP_REACTDOM`. The badge is therefore rendered as plain DOM elements with no React dependency.
+
+**Why detection uses a backend callable:**
+
+The plugin frontend cannot fetch `http://localhost:8080/json` directly - Steam's web view blocks localhost access from the CEF JS context. Instead, the frontend calls `callable<[], number | null>('get_active_store_app_id')`, which runs in the Python backend (outside CEF), polls the DevTools endpoint, and returns the app ID.
+
+**Runtime flow:**
+
+1. `setupStorePageBadge()` is called from `index.tsx` on plugin load.
+2. A `setInterval` polls `get_active_store_app_id()` every 1500ms.
+3. If an app ID is returned, the badge becomes visible; if `null`, it is hidden.
+4. Clicking the badge calls `dispatchNavigate({ tab: 'manage-game', appId })` and `Navigation.Navigate('/proton-pulse')`.
+5. `teardownStorePageBadge()` clears the interval and removes the DOM node on plugin unload.
+
+**Setting:** The badge respects the `showStorePageBadge` localStorage setting (default: enabled). Users can toggle it from the Settings tab.
 
 ---
 
@@ -276,5 +314,6 @@ Single source of truth for all shared TypeScript types:
 | Apply launch options | `src/components/tabs/ConfigureTab.tsx` | `SteamClient` API is CEF JS only |
 | Navigation state | `src/lib/pageState.ts` | Bridges cold mount and warm re-entry |
 | Context menu injection | `src/patches/gameContextMenu.tsx` | Runtime patch on Steam's internal React tree |
+| Store page badge | `src/patches/storePageBadge.tsx` + `main.py` | Frontend injects plain DOM; Python polls CEF DevTools for store app ID |
 | Settings persistence | `src/lib/settings.ts` | UI prefs don't need Python round-trips |
 | Log access | `main.py` + `src/components/tabs/LogsTab.tsx` | Disk I/O in Python, display in React |

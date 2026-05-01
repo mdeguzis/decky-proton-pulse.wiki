@@ -386,6 +386,30 @@ ssh deck@$DECK "sudo systemctl restart plugin_loader"
 
 ---
 
+## Capturing Store Page Screenshots
+
+To take a screenshot of the Steam store page for a specific game (e.g., to verify the store page badge), pass `STORE_URL=` to `make take-screenshot`:
+
+```bash
+STORE_URL=https://store.steampowered.com/app/848480 make take-screenshot
+```
+
+**What happens under the hood:**
+
+1. The Makefile passes `--store-url` to `scripts/take_cef_screenshot.py`.
+2. The script connects to `SharedJSContext` via CDP (Chrome DevTools Protocol at `localhost:8080`).
+3. It calls `SteamClient.URL.ExecuteSteamURL('steam://store/<appId>')` from within the Steam JS context - this is the only reliable way to navigate the embedded store browser from outside the UI. Direct `Page.navigate` CDP calls are blocked by Steam.
+4. It polls `localhost:8080/json` for up to 5 seconds until a new CEF target with a `store.steampowered.com/app/<id>` URL appears.
+5. `choose_capture_target()` runs with `prefer_steamweb=True`, which selects the actual store page target over the default BPM target.
+6. A screenshot of the store page frame is saved to `$HOME/storage/screenshots/`.
+
+**Notes:**
+- Pass only the base store URL; the app ID is extracted automatically.
+- The screenshot captures the store page CEF frame directly (the raw page without the Steam UI overlay). The Proton Pulse badge is injected into the Steam UI overlay (SharedJSContext), so it will not appear in the store page frame screenshot.
+- To verify badge visibility you need a screenshot of SharedJSContext's DOM, which requires a separate capture or a phone screenshot of the screen.
+
+---
+
 ## UI Screenshot Flow
 
 The wiki gallery is intended to read like a guided product walkthrough, not an alphabetical asset dump.
