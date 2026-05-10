@@ -289,6 +289,185 @@ const [focusedRow, setFocusedRow] = useState<string | null>(null);
 
 The left side is used by the current-game highlight indicator (`borderLeft: '3px solid #4c9eff'`). Using the right side avoids collision with that existing affordance.
 
+---
+
+## Modal Archetypes (Proton Pulse -- confirmed on device)
+
+Two patterns cover all modals in this plugin. Pick based on whether you need fullscreen or standard sizing.
+
+### Fullscreen modal
+
+Use for complex forms and viewers (EditReportModal, ReportDetailModal, ConfigEditorModal, LogViewerModal, ScoringGuideModal, NativePulseReportModal).
+
+```tsx
+<ModalRoot onCancel={closeModal} bAllowFullSize
+  className="pp-my-modal" modalClassName="pp-my-modal">
+  <style>{`
+    .pp-my-modal, .pp-my-modal > div, .pp-my-modal .DialogContent_InnerWidth {
+      padding: 0 !important; margin: 0 !important;
+      max-width: 100vw !important; width: 100vw !important; max-height: 100vh !important;
+    }
+    .pp-my-modal .ModalPosition { inset: 0 !important; }
+  `}</style>
+  <div style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 40px)', padding: '12px 16px 0' }}>
+    <div style={{ flexShrink: 0 }}>{/* fixed header */}</div>
+    {/* scroll body -- see scroll section below */}
+    <div style={{ flexShrink: 0 }}>{/* fixed footer buttons */}</div>
+  </div>
+</ModalRoot>
+```
+
+CSS class names must be **unique per modal** -- class collisions break the fullscreen hack.
+
+### Standard (non-fullscreen) modal
+
+Use for simple confirmations, small info dialogs.
+
+```tsx
+<ModalRoot onCancel={closeModal}>
+  <div style={{ padding: 16, maxHeight: '85vh', display: 'flex', flexDirection: 'column', gap: 0 }}>
+    <div style={{ flexShrink: 0 }}>{/* header */}</div>
+    <Focusable style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
+      {/* content */}
+    </Focusable>
+    <div style={{ flexShrink: 0 }}>{/* footer */}</div>
+  </div>
+</ModalRoot>
+```
+
+`maxHeight: 85vh` is required -- without it, `flex: 1` on Focusable has no height constraint and scroll never activates.
+
+---
+
+## Scrollable Content in Modals
+
+### Static content scroll (onGamepadDirection -- confirmed working)
+
+Use when the scroll area has no interactive DropdownItems/buttons as direct children. `Focusable` alone does NOT enable gamepad scroll without interactive children.
+
+```tsx
+const scrollRef = useRef<HTMLDivElement>(null);
+const handleGamepadDirection = (e: GamepadEvent) => {
+  if (e.detail.button === GamepadButton.DIR_DOWN) scrollRef.current?.scrollBy({ top: 80, behavior: 'smooth' });
+  if (e.detail.button === GamepadButton.DIR_UP)   scrollRef.current?.scrollBy({ top: -80, behavior: 'smooth' });
+};
+
+<Focusable
+  onGamepadDirection={handleGamepadDirection}
+  style={{ height: 'calc(100vh - 88px)', display: 'flex', flexDirection: 'column' }}
+>
+  <div ref={scrollRef} style={{ flex: 1, overflowY: 'auto', minHeight: 0, paddingBottom: 48 }}>
+    {/* static content */}
+  </div>
+</Focusable>
+```
+
+Key: `Focusable` takes the explicit pixel height (NOT `flex: 1`). The scroll `div` inside uses `flex: 1, overflowY: auto, minHeight: 0`.
+
+### Interactive content scroll (DropdownItems, buttons)
+
+When the scroll area contains DropdownItems or other interactive Decky elements, `Focusable` with `overflowY: auto` gives right-stick gamepad scroll automatically.
+
+**CRITICAL**: `Focusable` does NOT forward refs to the DOM node. Never put a `ref` on `Focusable` expecting to get an `HTMLDivElement` -- you get the React component instance and `scrollBy`/`getBoundingClientRect` will not work. Instead, nest a plain `div` inside for the ref:
+
+```tsx
+const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+<Focusable style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+  <div ref={scrollContainerRef} style={{ height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 10, paddingBottom: 48 }}>
+    {/* DropdownItems, TextFields, etc. */}
+  </div>
+</Focusable>
+```
+
+The inner `div` with `overflow: 'hidden'` on the parent creates the real scroll container. Steam's input system finds the nearest `overflowY: auto` ancestor of the focused element and scrolls it -- so it scrolls the inner `div` correctly.
+
+### Bottom padding for Steam status bar
+
+Always add `paddingBottom: 48` to the scroll content div. Without it, the last item scrolls behind the Steam MENU/SELECT/BACK bar.
+
+---
+
+## Auto-scroll to Next Question After DropdownItem Selection
+
+### Problem
+
+`scrollIntoView` and bare `focus()` fight Decky's focus manager -- it scrolls back to the currently-active element. The `PanelSection` context makes this worse.
+
+### Working approach
+
+Use `getBoundingClientRect` diff to scroll the container directly, plus secondary `focus()` to move Decky's focus to the next element. Use **300ms** delay (not 200ms) to run after Decky's post-dropdown-close focus/scroll sequence finishes:
+
+```tsx
+const questionRefs = useRef<(HTMLDivElement | null)[]>([]);
+const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+const scrollToNext = (idx: number) => {
+  setTimeout(() => {
+    const next = questionRefs.current[idx + 1];
+    const container = scrollContainerRef.current;
+    if (!next || !container) return;
+    const nextTop = next.getBoundingClientRect().top;
+    const containerTop = container.getBoundingClientRect().top;
+    container.scrollBy({ top: nextTop - containerTop - 20, behavior: 'smooth' });
+    next.querySelector<HTMLElement>('button, [role="button"]')?.focus();
+  }, 300);
+};
+```
+
+Call `scrollToNext(idx)` directly from the DropdownItem's `onChange` handler.
+
+### Auto-scroll for conditional questions (useRef + direct onChange call)
+
+When questions appear/disappear based on state (e.g. `canInstall === 'yes'`), use named refs on each conditional wrapper div and trigger scroll from `onChange`:
+
+```tsx
+const refCanStart  = useRef<HTMLDivElement | null>(null);
+const refCanPlay   = useRef<HTMLDivElement | null>(null);
+
+const scrollToRef = (ref: React.RefObject<HTMLDivElement | null>) => {
+  setTimeout(() => {
+    const el = ref.current;
+    const container = scrollContainerRef.current;
+    if (!el || !container) return;
+    container.scrollBy({ top: el.getBoundingClientRect().top - container.getBoundingClientRect().top - 20, behavior: 'smooth' });
+    el.querySelector<HTMLElement>('button, [role="button"]')?.focus();
+  }, 300);
+};
+
+// In onChange:
+onChange={(v) => { setState(v); if (v === 'yes') scrollToRef(refCanStart); }}
+```
+
+The conditional element mounts during the re-render triggered by `setState`. By the time the 300ms timeout fires, the element is in the DOM and `ref.current` is valid.
+
+Do NOT use `useEffect` for this -- it fires at the same time as the render, before state settles in complex scenarios. Direct `onChange` calls are cleaner and more reliable.
+
+---
+
+## DialogButton Focus Glow for Inline-styled Buttons
+
+`DialogButton` does not forward `onFocus`/`onBlur`. Wrap in a `div` that captures the bubbled events:
+
+```tsx
+const [focused, setFocused] = useState(false);
+
+<div
+  onFocus={() => setFocused(true)}
+  onBlur={() => setFocused(false)}
+  style={{
+    borderRadius: 4,
+    border: `1px solid ${focused ? '#7ec8f8' : 'transparent'}`,
+    boxShadow: focused ? '0 0 0 2px #7ec8f8, 0 0 8px #3a8fd0' : 'none',
+    transition: 'box-shadow 0.15s, border-color 0.15s',
+  }}
+>
+  <DialogButton style={{ ... }}>Label</DialogButton>
+</div>
+```
+
+---
+
 ## Good Defaults for Future Work
 
 - Build future major screens as one flat content surface first.
