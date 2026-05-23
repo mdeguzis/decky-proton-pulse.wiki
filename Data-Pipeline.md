@@ -11,8 +11,9 @@ Stage 1: build          Stage 2: probe-chunks        Stage 3: finalize
 -----------------       ---------------------        ------------------
 Process official     -> Probe ProtonDB summaries  -> Backfill probe
   ProtonDB dump           in parallel chunks           discoveries
-Manifest backfill       (resumable, cache-backed)    Build indexes
-Compute probe plan                                   Coverage report
+Manifest backfill       (resumable, cache-backed)    Merge Pulse Reports
+Compute probe plan                                   Build indexes
+                                                     Coverage report
                                                      Deploy to gh-pages
 ```
 
@@ -39,8 +40,56 @@ Skipped entirely when `chunk_count == 0` (all apps already cached).
 ### Stage 3 -- `finalize`
 
 1. **Backfill Probe Discoveries** -- Apps the probe found on ProtonDB but missing from local data get their live detailed reports fetched and written to year-bucket files.
-2. **Finalize** -- Builds `index.json`, `latest.json`, coverage report, search index, and data-index page.
-3. **Deploy** -- Force-pushes an orphan `gh-pages` branch with the full dataset plus static web app files.
+2. **Merge Pulse Reports** -- Pulls user-submitted configs from Supabase (`user_configs` table) and merges them into the same year-bucket files alongside ProtonDB data. See [Pulse Report Merge](#pulse-report-merge) below.
+3. **Finalize** -- Builds `index.json`, `latest.json`, coverage report, search index, and data-index page.
+4. **Deploy** -- Force-pushes an orphan `gh-pages` branch with the full dataset plus static web app files.
+
+## Pulse Report Merge
+
+Pulse Reports are the plugin's own data: hardware-tagged configs submitted via the Decky UI or the web form. They live in Supabase (`user_configs` table) and were historically fetched live by the web UI. As of [proton-pulse-data#TBD](https://github.com/mdeguzis/proton-pulse-data), the pipeline snapshots them into the same static JSON files that hold ProtonDB reports, so consumers (plugin, web, third-party scripts) only need to read one place.
+
+### Where it runs
+
+`scripts/pipeline/pulse.py` -- called from `finalize_output()` right after `generate_latest_files()` and before app indexes are built, so latest/index files pick up the freshly merged Pulse records.
+
+### How records are tagged
+
+Every report in a year file now carries a `source` field so consumers can filter cleanly:
+
+| source       | Origin                          | Schema                                |
+|--------------|---------------------------------|---------------------------------------|
+| `"protondb"` | ProtonDB archive or live fetch  | Base shape: `cpu`, `gpu`, `protonVersion`, `rating`, `notes`, `timestamp`, ... |
+| `"pulse"`    | Supabase `user_configs` row     | Base shape **plus** `launchOptions`, `formResponses`, `configKey`, `gameOwned`, `vramMb`, `durationMinutes`, `pulseId`, `submissionSource` |
+
+Pulse records preserve the granular submission origin in `submissionSource` (e.g. `"user"` for the Decky plugin, `"web-linux"` for the web form), so the broader `source: "pulse"` tag never loses that information.
+
+### Dedup behavior
+
+The Supabase row id is stored on each Pulse record as `pulseId`. On every pipeline run, existing pulse records in the year file with a `pulseId` matching an incoming row are **replaced**, not duplicated. This means users editing their submissions in Supabase have those edits reflected in the static snapshot on the next pipeline run.
+
+ProtonDB records continue to dedupe by `timestamp` (handled in `process.py`, unchanged).
+
+### Bucketing
+
+Pulse rows are bucketed by year using `created_at`. A submission from 2025-03-14 lands in `data/{appId}/2025.json`. Years are extracted from the ISO timestamp via `datetime.fromisoformat()` in UTC.
+
+### Backfill safety
+
+The merge function backfills `source: "protondb"` on any legacy untagged ProtonDB records it encounters in the same file. So after one full pipeline run, every record in every year file is self-describing.
+
+### Failure mode
+
+If Supabase is unreachable (network, rate limit, schema mismatch), the function logs the error and returns without touching the year files. ProtonDB data still ships as normal.
+
+### Credentials
+
+Defaults to the production Supabase project's anon publishable key, which is read-only by RLS policy. Forks / staging can override via env:
+
+```bash
+SUPABASE_URL=https://<project>.supabase.co/rest/v1 \
+SUPABASE_ANON_KEY=<your_anon_key> \
+make gh-run
+```
 
 ## Pipeline Cache
 
@@ -130,3 +179,4 @@ From run [24434781792](https://github.com/mdeguzis/proton-pulse-data/actions/run
 
 - [[ProtonDB Data Resolution]] -- Documents the plugin-side lookup strategy (mirror -> live-detailed -> live-summary) that consumes the data this pipeline produces.
 - [[Architecture]] -- The `src/lib/protondb.ts` section covers how the plugin reads from the GitHub Pages mirror endpoints.
+- [[Supabase Voting]] -- Describes the `user_configs` Supabase table that the Pulse merge step reads from.
