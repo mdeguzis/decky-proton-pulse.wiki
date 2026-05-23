@@ -108,61 +108,38 @@ Each stage saves its cache under a unique key (`build`, `chunk-N`, `final`) so t
 | `PROTONDB_PROBE_BACKFILL_LIMIT` | `0` (unlimited) | Max apps to backfill from probe discoveries |
 | `PROTONDB_PROBE_LOG_EVERY` | `100` | Log progress every N apps during probe |
 
-## Known Issue: probe-backfill Re-fetching All Apps
+## Resolved: probe-backfill Re-fetching All Apps
 
-### Symptom
+### Original symptom
 
-The "Backfill Probe Discoveries" step in `finalize` takes 4+ hours even when nothing has changed, re-fetching ~29,600 apps every run.
+The "Backfill Probe Discoveries" step in `finalize` took 4+ hours every run, re-fetching ~29,600 apps even when nothing had changed.
 
-### Root Cause
+### Root cause
 
-`backfill_probe_discoveries()` in `scripts/pipeline/backfill.py` determines what needs backfilling by scanning the filesystem:
+`backfill_probe_discoveries()` in `scripts/pipeline/backfill.py` determined what needed backfilling by scanning `data_output_path` (`/tmp/protondb-output/data`), which is rebuilt fresh each run from the `probe-input` artifact. That artifact only contains apps from the official dump + manifest backfill (~8K apps). The ~21K apps that were probe-backfilled in previous runs only existed on the deployed `gh-pages` branch and never made it into the artifact.
 
-```python
-existing_app_ids = {
-    path.name for path in data_output_path.iterdir() if path.is_dir()
-}
-missing_app_ids = [
-    app_id for app_id in probe_catalog if app_id not in existing_app_ids
-]
-```
-
-The problem: `data_output_path` points to `/tmp/protondb-output/data`, which is rebuilt fresh each run from the `probe-input` artifact. That artifact only contains apps from the official dump + manifest backfill (~5K apps). The ~29K apps that were probe-backfilled in previous runs are **not** in the artifact -- they only exist on the deployed `gh-pages` branch.
-
-So every run, all ~29K probe-discovered apps appear "missing" and get re-fetched one by one (2-3 HTTP requests each).
-
-The pipeline state already tracks which apps have been backfilled (`backfilled_keys` in `pipeline-state.json`), and `run_probe_backfill()` reads this state -- but never passes it to `backfill_probe_discoveries()`.
+So every run, all ~21K probe-discovered apps appeared "missing" and got re-fetched one by one (2-3 HTTP requests each).
 
 ### Fix
 
-Pass the known app IDs from pipeline state into `backfill_probe_discoveries` so they are excluded from the fetch list:
+Two-part fix, both landed:
 
-```python
-# backfill_probe_discoveries() -- add parameter
-def backfill_probe_discoveries(
-    data_output_path, probe_catalog, limit=0, fetch_json_impl=fetch_json,
-    already_known_app_ids=None,
-):
-    existing_app_ids = {
-        path.name for path in data_output_path.iterdir() if path.is_dir()
-    }
-    if already_known_app_ids:
-        existing_app_ids.update(already_known_app_ids)
-    # ... rest unchanged
-```
+**Python side** (`scripts/pipeline/backfill.py`):
+- `backfill_probe_discoveries()` takes an `already_known_app_ids` set and unions it into the on-disk scan
+- `run_probe_backfill()` passes `indexed_app_ids | backfill_app_ids` from pipeline state
 
-```python
-# run_probe_backfill() -- pass the state
-already_done = indexed_app_ids | backfill_app_ids
-backfilled_keys = backfill_probe_discoveries(
-    data_output_path, probe_catalog, limit=limit,
-    already_known_app_ids=already_done,
-)
-```
+**Workflow side** (`.github/workflows/update-data.yml`, finalize job):
+- Checkout `gh-pages` with `fetch-depth: 1` into `gh-pages-data/`
+- `cp -rn gh-pages-data/data/. /tmp/protondb-output/data/` before "Backfill Probe Discoveries" runs
+- `-rn` (no-clobber) preserves the artifact's fresh files; gh-pages only fills historical gaps
 
-Expected impact: reduces the step from ~4 hours to seconds on runs with no new probe discoveries.
+The workflow piece is the load-bearing change. The Python side was already in place, but `data_output_path.iterdir()` only saw the artifact's small set until gh-pages data was merged in.
 
-### Evidence
+### Impact
+
+Probe-backfill drops from ~4 hours to seconds on no-change runs. The full pipeline now finishes in under 15 minutes when there's nothing new to fetch from ProtonDB.
+
+### Original evidence
 
 From run [24434781792](https://github.com/mdeguzis/proton-pulse-data/actions/runs/24434781792) (2026-04-15):
 
