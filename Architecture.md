@@ -315,5 +315,6 @@ Single source of truth for all shared TypeScript types:
 | Navigation state | `src/lib/pageState.ts` | Bridges cold mount and warm re-entry |
 | Context menu injection | `src/patches/gameContextMenu.tsx` | Runtime patch on Steam's internal React tree |
 | Store page badge | `src/patches/storePageBadge.tsx` + `main.py` | Frontend injects plain DOM; Python polls CEF DevTools for store app ID |
+| Library grid badges | `src/patches/libraryGridBadges.ts` | DOM scan + MutationObserver on BPM document; session-level tier cache |
 | Settings persistence | `src/lib/settings.ts` | UI prefs don't need Python round-trips |
 | Log access | `main.py` + `src/components/tabs/LogsTab.tsx` | Disk I/O in Python, display in React |
