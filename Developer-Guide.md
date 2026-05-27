@@ -718,3 +718,50 @@ Some `SteamClient` sub-APIs (e.g., `GameSessions.GetRunningApps`) have incomplet
 Related pages:
 
 - [Plugin Maintenance](Plugin-Maintenance)
+
+## Self-Update System
+
+### Why the plugin uses the `root` flag
+
+The `plugin.json` file includes `"flags": ["root"]` which tells Decky Loader to run the plugin's Python backend with root privileges. This is required for the self-update feature to work.
+
+**The problem:** Decky Loader creates plugin directories owned by `root:root`. When a plugin wants to update itself (download a new release zip and replace its own files), the Python backend needs write access to that directory. Without root privileges, the backend process runs as the `deck` user and gets `Permission denied` on every write attempt.
+
+**What `flags: ["root"]` does:** Decky Loader itself runs as root via a systemd service. When it spawns a plugin's backend process, it normally drops privileges to the `deck` user. The `"root"` flag tells Decky to skip that privilege drop, so the plugin's `main.py` and all its `callable()` endpoints execute as root. This lets the updater's `shutil.rmtree()` + `shutil.move()` calls succeed when replacing the plugin directory.
+
+### Alternatives we evaluated
+
+We investigated several approaches before settling on the root flag:
+
+1. **Direct Python file replacement (`shutil`)** - fails with `PermissionError` because the plugin dir is root-owned and the process runs as `deck`
+
+2. **`sudo -n` (passwordless sudo)** - only works if the user has run `make setup-remote-dev` which configures a sudoers rule. Not available by default on SteamOS
+
+3. **`rsync --delete` over the existing directory** - fails because rsync can't create or remove files in a root-owned parent directory
+
+4. **Decky Loader's internal WebSocket API (`browser/request_plugin_install`)** - deprecated in Decky v3.x. The old store-based install endpoint is no longer exposed to plugins
+
+5. **Decky Loader's HTTP API (`localhost:1337`)** - requires CSRF token auth via WebSocket query params, not accessible from the plugin backend. All HTTP endpoints return 403 Forbidden even with the token from `/auth/token`
+
+6. **`serverAPI.callPluginMethod("settings/install_plugin_from_zip")`** - undocumented internal Decky route that could break between versions
+
+7. **Changing file ownership to `deck`** during deploy - would work for self-update but breaks Decky Loader's assumption that plugin dirs are root-owned. Other plugins and the Loader itself expect root ownership
+
+The `root` flag is the standard pattern used by other GitHub-hosted plugins that implement self-updating (outside the Decky Plugin Store). It's the only approach that works reliably without requiring manual user setup or depending on undocumented internal APIs.
+
+### Security considerations
+
+Running as root means all backend `callable()` functions execute with full system privileges. We mitigate this by:
+
+- Not accepting arbitrary file paths from the frontend (the update URL comes from the GitHub API response, not user input)
+- Extracting to `/tmp` first and validating the zip structure before moving to the plugin dir
+- Only using root privileges for the file swap operation, not for everyday plugin functionality
+
+### Reverting the root flag
+
+If the plugin is ever accepted to the Decky Plugin Store, the store handles updates centrally via its own root-privileged flow. At that point:
+
+1. Remove `"root"` from `plugin.json` flags (revert to `[""]`)
+2. Remove the self-update UI from `GeneralSettingsTab.tsx`
+3. Remove `plugin_updater.py` and the `apply_update` / `check_for_update` backend methods
+4. The store's update mechanism takes over entirely
