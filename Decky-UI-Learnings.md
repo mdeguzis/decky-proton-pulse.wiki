@@ -468,6 +468,74 @@ const [focused, setFocused] = useState(false);
 
 ---
 
+## SidebarNavigation Route Values Must Be Full Paths
+
+This one bit hard in v1.7.3 and cost a lot of time. If you use `SidebarNavigation` from `@decky/ui`, the `route` field on each page MUST be a full URL path, not a bare tab name.
+
+### What broke
+
+We had routes like this:
+
+```ts
+pages = [
+  { title: 'Manage This Game', identifier: 'manage-game', route: 'manage-game', content: ... },
+  { title: 'System Requirements', identifier: 'system-requirements', route: 'system-requirements', ... },
+  { title: 'Settings', identifier: 'settings', route: 'settings', ... },
+]
+```
+
+When the user clicked a tab, Steam's bundled `SidebarNavigation` pushed `/routes/<route>` to the router. So clicking Settings sent Steam to `/routes/settings`, which is Steam's actual Settings page. Clicking other tabs went to `/routes/manage`, `/routes/logs`, etc, which are unregistered routes that render as a blank screen.
+
+`disableRouteReporting={true}` does NOT prevent this push in current Steam builds. Most likely a recent Steam client update changed how that flag is honored (`@decky/ui` only locates the component inside Steam's JS bundle by prop name patterns, so the actual logic lives in Steam itself and can change without our deps moving).
+
+### The fix
+
+Mirror what Decky Loader's own Settings sidebar does. Use full paths that are subpaths of your registered route:
+
+```ts
+routerHook.addRoute('/proton-pulse', ProtonPulsePage);  // unchanged
+
+pages = [
+  { title: 'Manage This Game', identifier: 'manage-game', route: '/proton-pulse/manage-game', ... },
+  { title: 'System Requirements', identifier: 'system-requirements', route: '/proton-pulse/system-requirements', ... },
+  { title: 'Settings', identifier: 'settings', route: '/proton-pulse/settings', ... },
+]
+```
+
+React Router 5 prefix-matches by default, so `/proton-pulse/<anything>` still resolves to the `/proton-pulse` route component. The URL push happens but our component stays mounted, no remount, no state loss, no blank screen.
+
+`SidebarNavigation` will give you the full route back in `onPageRequested(page)`, so convert at the boundary if your state stores short tab names:
+
+```ts
+const ROUTE_PREFIX = '/proton-pulse';
+const tabToRoute = (tab: string) => `${ROUTE_PREFIX}/${tab}`;
+const routeToTab = (route: string) =>
+  route.startsWith(`${ROUTE_PREFIX}/`) ? route.slice(ROUTE_PREFIX.length + 1) : route;
+
+<SidebarNavigation
+  pages={pages}
+  page={tabToRoute(activePage)}                    // 'manage' -> '/proton-pulse/manage'
+  onPageRequested={(p) => setActivePage(routeToTab(p))}  // '/proton-pulse/manage' -> 'manage'
+  disableRouteReporting={true}
+/>
+```
+
+### Reference
+
+- Decky Loader's own settings uses this exact pattern: `frontend/src/components/settings/index.tsx` registers `/decky/settings` once, then each sidebar page has `route: '/decky/settings/general'`, `'/decky/settings/plugins'`, etc.
+- Confirmed working with `@decky/ui@4.11.0` and Steam Client builds as of 2026-05.
+
+### How to know this is happening to you
+
+Symptoms:
+
+- Clicking a sidebar tab shows a blank screen
+- Clicking Settings opens Steam's actual Settings page
+- The plugin component remounts on every tab switch (state resets, mount/unmount logs fire)
+- `globalThis.location.pathname` shows `/routes/<tab-route-name>` instead of `/routes/<your-plugin>`
+
+Don't waste time on `pushState`/`replaceState` hooks or `Router.Navigate` patches. Just use full paths. The polling/intercept workarounds caused screen flashes and never fully fixed the underlying remount.
+
 ## Good Defaults for Future Work
 
 - Build future major screens as one flat content surface first.
