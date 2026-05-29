@@ -765,3 +765,32 @@ If the plugin is ever accepted to the Decky Plugin Store, the store handles upda
 2. Remove the self-update UI from `GeneralSettingsTab.tsx`
 3. Remove `plugin_updater.py` and the `apply_update` / `check_for_update` backend methods
 4. The store's update mechanism takes over entirely
+
+### Update channels
+
+The plugin's Settings tab exposes three update channels:
+
+1. **Release** - the latest stable GitHub release on `mdeguzis/decky-proton-pulse`. Skips prereleases.
+2. **Pre-release** - the first entry from `/releases?per_page=10`, which includes prereleases. Useful for trying release candidates.
+3. **Developer (rolling)** - the rolling `developer` tag, refreshed by `make github-dev-release` after every push to `main`. Always offers an update since it's a moving target.
+
+### Refreshing the developer channel
+
+Use `make github-dev-release` to push a fresh build to the rolling `developer` tag. The target:
+
+1. Builds the current HEAD via `make package` (produces `decky-proton-pulse-vX.Y.Z.zip`).
+2. Calls `scripts/deploy.sh --skip-build --github-dev-release --no-dry-run`.
+3. The script deletes the existing GitHub release at the `developer` tag (with `--cleanup-tag` so the tag goes too).
+4. Recreates the release at the current commit with title `Developer build (sha)`, marked as a prerelease, with the zip attached.
+
+The plugin's "Developer (rolling)" channel polls `/releases/tags/developer` and downloads whatever zip is currently attached, so users can re-install on demand without waiting for a versioned release.
+
+### When to run github-dev-release
+
+Run it any time you push plugin code to `main` that you want the user to be able to test by tapping Update on the Deck. This avoids the local-deploy step (no SSH, no rsync, no setup-remote-dev) at the cost of one CI-skipping `make` invocation per push.
+
+Don't run it for:
+
+- Doc-only commits (no code change)
+- Feature branches (the developer tag should track `main` only)
+- Pushes where you're already doing a versioned `github-release` or `github-pre-release`
