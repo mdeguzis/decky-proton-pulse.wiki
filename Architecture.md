@@ -279,6 +279,29 @@ Pure functions, no I/O:
 
 See [Scoring Algorithm](Scoring-Algorithm) for weight values and rationale. See [System Design](System-Design) for the scoring table.
 
+### `src/lib/scoring/_synced/` (shared with webui)
+
+Per-game aggregate stats (confidence factors, trend, working status, version distribution, monthly buckets) live in **`proton-pulse-data/lib/scoring/`** in the webui repo and are synced into the plugin via `make sync-scoring`. Same math drives both the plugin's Analysis tab and the webui's `game-stats.html` page so they never disagree.
+
+Canonical source: `proton-pulse-data/lib/scoring/gameStats.js`
+
+Plugin sync flow:
+
+1. `make sync-scoring` (in plugin repo) rsyncs `../proton-pulse-data/lib/scoring/*.js` into `src/lib/scoring/_synced/`
+2. Generates a `sha256sum` header at the top of `_synced/index.ts` so CI can verify the synced copy matches the upstream
+3. TypeScript shims in `src/lib/scoring/index.ts` re-export the synced JS with plugin types (`CdnReport`, `ScoredReport`) layered on top
+4. `scripts/check-scoring-sync.mjs` runs in CI and fails the build if the hash drifts
+
+Both projects MUST edit the canonical file in `proton-pulse-data/lib/scoring/`. Editing `_synced/` directly will be wiped on the next `make sync-scoring` AND fail the staleness check.
+
+Public API (from `lib/scoring/gameStats.js`):
+
+- `computeGameStats(allReports, configs)` -> confidence factors, trend, version stats, settings tips, monthly chart data
+- `computeMonthlyReports(allReports)` -> 60-month buckets for the trend chart
+- `computeWorkingStatus(allReports, now)` -> `{ status, recentlyBroken, lastPositiveAge, stale }`
+- `computeFreshness(allReports, now)` -> freshness factor [0, 1] weighted by report age
+- `computeSettingsTips(allReports, configs)` -> tip text + supporting evidence count
+
 ---
 
 ### `src/lib/settings.ts`
