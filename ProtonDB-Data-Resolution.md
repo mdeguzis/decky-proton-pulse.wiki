@@ -61,8 +61,8 @@ File:
 
 Primary mirror URLs:
 
-- `https://mdeguzis.github.io/proton-pulse-data/data/{appId}/index.json`
-- `https://mdeguzis.github.io/proton-pulse-data/data/{appId}/{year}.json`
+- `https://mdeguzis.github.io/proton-pulse-web/data/{appId}/index.json`
+- `https://mdeguzis.github.io/proton-pulse-web/data/{appId}/{year}.json`
 
 If this path succeeds:
 
@@ -231,7 +231,7 @@ Mirror tooling:
 
 Splitter:
 
-- `proton-pulse-data/scripts/split_reports.py`
+- `proton-pulse-web/scripts/split_reports.py`
 
 Important findings:
 

@@ -1,18 +1,18 @@
 # Steam Auth Flow
 
-This page documents the current Steam sign-in flow used by the `proton-pulse-data` GitHub Pages site, along with the regression we hit after adding the login interstitial on April 16, 2026.
+This page documents the current Steam sign-in flow used by the `proton-pulse-web` GitHub Pages site, along with the regression we hit after adding the login interstitial on April 16, 2026.
 
 ## Scope
 
-This is for the static site in `proton-pulse-data`, not the Decky plugin runtime.
+This is for the static site in `proton-pulse-web`, not the Decky plugin runtime.
 
 Relevant files:
 
-- `proton-pulse-data/supabase-client.js`
-- `proton-pulse-data/auth.html`
-- `proton-pulse-data/auth.js`
-- `proton-pulse-data/profile.js`
-- `proton-pulse-data/supabase/functions/steam-callback/index.ts`
+- `proton-pulse-web/js/lib/supabase-client.js`
+- `proton-pulse-web/auth.html`
+- `proton-pulse-web/js/auth/main.js`
+- `proton-pulse-web/js/profile/main.js`
+- `proton-pulse-web/supabase/functions/steam-callback/index.ts`
 
 ## Current Flow
 

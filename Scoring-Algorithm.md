@@ -15,7 +15,7 @@ src/lib/scoring.ts
 - `scoreReport(report, sysInfo)` - scores a report against the current system
 - `FAULT_KEYS` - the 8 technical fault questions used by both ProtonDB and Pulse
 
-The full table of weights and thresholds is mirrored in `src/data/scoring-info.json` for use by external tools and the proton-pulse-data web app.
+The full table of weights and thresholds is mirrored in `src/data/scoring-info.json` for use by external tools and the proton-pulse-web web app.
 
 ## Rating Derivation
 

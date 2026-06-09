@@ -1,6 +1,6 @@
 # Data Pipeline
 
-CI/CD architecture for the [proton-pulse-data](https://github.com/mdeguzis/proton-pulse-data) GitHub Pages mirror. This pipeline runs daily via GitHub Actions and produces the per-game report files the plugin consumes.
+CI/CD architecture for the [proton-pulse-web](https://github.com/mdeguzis/proton-pulse-web) GitHub Pages mirror. This pipeline runs daily via GitHub Actions and produces the per-game report files the plugin consumes.
 
 ## Pipeline Stages
 
@@ -46,7 +46,7 @@ Skipped entirely when `chunk_count == 0` (all apps already cached).
 
 ## Pulse Report Merge
 
-Pulse Reports are the plugin's own data: hardware-tagged configs submitted via the Decky UI or the web form. They live in Supabase (`user_configs` table) and were historically fetched live by the web UI. As of [proton-pulse-data#TBD](https://github.com/mdeguzis/proton-pulse-data), the pipeline snapshots them into the same static JSON files that hold ProtonDB reports, so consumers (plugin, web, third-party scripts) only need to read one place.
+Pulse Reports are the plugin's own data: hardware-tagged configs submitted via the Decky UI or the web form. They live in Supabase (`user_configs` table) and were historically fetched live by the web UI. As of [proton-pulse-web#TBD](https://github.com/mdeguzis/proton-pulse-web), the pipeline snapshots them into the same static JSON files that hold ProtonDB reports, so consumers (plugin, web, third-party scripts) only need to read one place.
 
 ### Where it runs
 
@@ -141,7 +141,7 @@ Probe-backfill drops from ~4 hours to seconds on no-change runs. The full pipeli
 
 ### Original evidence
 
-From run [24434781792](https://github.com/mdeguzis/proton-pulse-data/actions/runs/24434781792) (2026-04-15):
+From run [24434781792](https://github.com/mdeguzis/proton-pulse-web/actions/runs/24434781792) (2026-04-15):
 
 ```
 03:27:12 [probe-backfill] Backfilling 29,619 probe-discovered app(s)

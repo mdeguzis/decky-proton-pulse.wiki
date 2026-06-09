@@ -33,15 +33,15 @@ The project has careful unit and integ tests, with smoke testing done for every 
 
 ## What Makes The Data Side Work
 
-Proton Pulse wouldn't work the way it does without careful data processing around ProtonDB reports. This is done via a companion data system: [`proton-pulse-data`](https://github.com/mdeguzis/proton-pulse-data).
+Proton Pulse wouldn't work the way it does without careful data processing around ProtonDB reports. This is done via a companion data system: [`proton-pulse-web`](https://github.com/mdeguzis/proton-pulse-web).
 
 That repo publishes a GitHub Pages mirror and coverage view for the report data the plugin uses via a data pipeline (GitHub actions):
 
-- Main index: <https://mdeguzis.github.io/proton-pulse-data/>
-- Coverage report: <https://mdeguzis.github.io/proton-pulse-data/coverage.html>
+- Main index: <https://mdeguzis.github.io/proton-pulse-web/>
+- Coverage report: <https://mdeguzis.github.io/proton-pulse-web/coverage.html>
 - Example endpoint pattern:
-  - `https://mdeguzis.github.io/proton-pulse-data/data/{appId}/index.json`
-  - `https://mdeguzis.github.io/proton-pulse-data/data/{appId}/latest.json`
+  - `https://mdeguzis.github.io/proton-pulse-web/data/{appId}/index.json`
+  - `https://mdeguzis.github.io/proton-pulse-web/data/{appId}/latest.json`
 
 The idea is to keep Proton Pulse feeling fast and reliable on-device while still respecting the messy reality of ProtonDB coverage:
 
@@ -52,7 +52,7 @@ The idea is to keep Proton Pulse feeling fast and reliable on-device while still
 
 So the project is built as a unified system:
 
-1. `proton-pulse-data` mirrors and normalizes report data into CDN-friendly JSON.
+1. `proton-pulse-web` mirrors and normalizes report data into CDN-friendly JSON.
 2. The plugin uses that mirror first because it is fast and already shaped for the UI.
 3. If the mirror misses, Proton Pulse falls back to live ProtonDB detailed data.
 4. If detailed data still is not available, the plugin can still use live summary data as a truth check and diagnostic trail.
@@ -78,7 +78,7 @@ Useful reference pages:
 - [ProtonDB Data Resolution](ProtonDB-Data-Resolution)
 - [System Design](System-Design)
 - [UI Screenshot Gallery](UI-Screenshot-Gallery)
-- [`proton-pulse-data` repository](https://github.com/mdeguzis/proton-pulse-data)
+- [`proton-pulse-web` repository](https://github.com/mdeguzis/proton-pulse-web)
 
 For me, this is one of the most coolest parts of the project and why I really believe in this. ProtonDB is incredibly valuable to Linux players, but the data is not always shaped in a way that makes Deck-native UX easy. Proton Pulse tries to bridge that gap without pretending the data is cleaner than it is.
 
@@ -235,8 +235,8 @@ This is also where the “human” part of the project really lives for me. Prot
 - [System Design](System-Design)
 - [ProtonDB Data Resolution](ProtonDB-Data-Resolution)
 - [Architecture](Architecture)
-- [`proton-pulse-data` repository](https://github.com/mdeguzis/proton-pulse-data)
-- [`proton-pulse-data` coverage report](https://mdeguzis.github.io/proton-pulse-data/coverage.html)
+- [`proton-pulse-web` repository](https://github.com/mdeguzis/proton-pulse-web)
+- [`proton-pulse-web` coverage report](https://mdeguzis.github.io/proton-pulse-web/coverage.html)
 
 ## Notes For Submission Polish
 

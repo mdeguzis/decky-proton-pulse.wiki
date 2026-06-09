@@ -2,7 +2,7 @@
 
 Reference for colors, typography, and layout principles across the Proton
 Pulse webui (https://www.proton-pulse.com) and the Decky plugin UI. Keep
-this in sync with `site.css` / `app.css` in the proton-pulse-data repo
+this in sync with `site.css` / `app.css` in the proton-pulse-web repo
 and the equivalent inline styles in the plugin -- if you tweak a color
 in code, update the swatch table here too.
 
