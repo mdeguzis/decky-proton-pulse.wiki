@@ -4,6 +4,7 @@ This page covers the end-to-end release process for [proton-pulse-web](https://g
 
 ## Contents
 
+- [Branch and issue workflow](#branch-and-issue-workflow)
 - [Overview](#overview)
 - [Before you start](#before-you-start)
 - [Step 1: make changes and pre-push](#step-1-make-changes-and-pre-push)
@@ -15,6 +16,28 @@ This page covers the end-to-end release process for [proton-pulse-web](https://g
 - [CI workflows](#ci-workflows)
 - [Skipping staging](#skipping-staging)
 - [Emergency overrides](#emergency-overrides)
+
+---
+
+## Branch and issue workflow
+
+Every change needs a GitHub issue. This is the paper trail and the anchor for staging/prod comments.
+
+### Features
+
+1. Create a GitHub issue: `gh issue create --repo mdeguzis/proton-pulse-web --title "..." --label enhancement`
+2. Create a feature branch off `main`: `git checkout -b feature/<short-name>`
+3. Do all work on the feature branch. Reference the issue in commits: `feat: ... (closes #N)`
+4. Go through the normal staging review flow before merging to `main`.
+5. After the issue closes, delete the branch: `git push origin --delete feature/<short-name>`
+
+### Bugs
+
+1. Create a GitHub issue: `gh issue create --repo mdeguzis/proton-pulse-web --title "..." --label bug`
+2. Bugs may be fixed directly on `main`. Larger fixes can use a `fix/<short-name>` branch.
+3. Reference the issue in the commit: `fix: ... (closes #N)`
+
+Branch naming: `feature/<short-name>` for features, `fix/<short-name>` for standalone bug branches.
 
 ---
 
