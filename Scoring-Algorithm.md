@@ -6,6 +6,17 @@ Full documentation lives on the proton-pulse-web wiki:
 
 That page covers the complete confidence formula, all weights, the report schema, per-game aggregation, GPU/OS/kernel multipliers, and how this compares to competing plugins.
 
+## Canonical source (do not fork)
+
+**`src/lib/scoring.ts` in decky-proton-pulse is the ONE source of truth for tier + confidence math.** The proton-pulse-web frontend mirrors what it needs via:
+
+- `src/data/scoring-info.json` -- weights + constants exported alongside the TS. Web loads this at runtime for the confidence breakdown page.
+- `js/shared/scoring.js` in proton-pulse-web -- a slim JS mirror of the TS aggregation functions (`pulseTierFromReports`, `tierFromReports`, `ratingMix`, `estimateScore`). Read-only rendering only; never edit scoring logic here.
+
+Rule: if you change tier / confidence / weighting behaviour, edit the TS here. The JS mirror stays behavioural-parity only. When touching `RATING_SCORES` or per-rating branching, normalize `rating.toLowerCase()` at the lookup site -- ProtonDB CDN emits Capitalized ratings ("Borked", "Gold") while Supabase / plugin-native use lowercase, and the mirror on the web already lowercases everywhere (#427).
+
+Cross-link: proton-pulse-web wiki's [Scoring-Algorithm](https://github.com/mdeguzis/proton-pulse-web/wiki/Scoring-Algorithm) page tells contributors the same.
+
 ## Quick reference
 
 All scoring logic is in `src/lib/scoring.ts`.
