@@ -39,4 +39,14 @@ Unit tests: `src/lib/scoring.test.ts`
 
 Proton Pulse shows two things: the **tier** (platinum/gold/silver/bronze/borked), which is a pure function of structured form answers and never changes, and the **confidence %**, which reflects how much to trust that tier for your specific hardware and Proton version.
 
-The confidence score is computed fresh on every game page open -- not stored. It accounts for GPU vendor and driver, OS family, kernel version, Proton version, recency, playtime, and notes sentiment.
+The confidence score is computed fresh on every game page open -- not stored. It accounts for GPU vendor and driver, OS family, kernel version, Proton version, recency, playtime, notes sentiment, and (since #433) whether the report needed tinker steps.
+
+## Tinker penalty (#433)
+
+Reports that needed tinker steps (custom launch options, `isTinker='yes'`, or an explicit `tinkeringMethods` array) drop per-report confidence by `WEIGHTS.TINKER_PENALTY = -5`. Detection: `hasTinkerSteps(report)` in `src/lib/scoring.ts`.
+
+Rationale (from Rhedox on Discord, #433): tinker steps invite cargo-culting. Users copy launch options from strangers without knowing why the flags work, so a stack of tinker reports is less trustworthy per-report than a stack of clean out-of-the-box reports. **The rating itself is unchanged.** A tinker gold report still reads gold; a tinker platinum (verdictOob=yes) still reads platinum. Only per-report confidence drops.
+
+At the per-game level, the web aggregate also multiplies overall confidence by `tinkerFactor = 1 - (tinkerShare * 0.15)`. A game where every held report needed tinker steps loses 15% off its raw confidence; a game where none did keeps 100%.
+
+Applied at both `computeConfidence` sites in `src/lib/scoring.ts` (per-report scoring, plugin and web mirror). See `src/data/scoring-info.json` -> `tinkerPenaltyNote` for the machine-readable version.
