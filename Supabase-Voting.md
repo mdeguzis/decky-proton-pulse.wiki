@@ -33,9 +33,24 @@ Pulse-native compatibility reports submitted via the **web app**. One report per
 | `enabled_vars` | `jsonb` | Map of enabled environment variables |
 | `confidence_score` | `smallint` | 0–200; null if not computed |
 | `source` | `text` | `proton-pulse` (web) or `web-linux` / `web-windows` / `web-macos` / `web-steamdeck` |
+| `play_mode` | `text` | `flat` or `vr`. How the reporter played it. Null on rows that predate the column |
+| `vr_runtime` | `text` | Canonical runtime key (`steamvr`, `wivrn`, `alvr`, `monado`, or a new one). Only set when `play_mode = 'vr'` |
+| `vr_device` | `text` | Headset name, max 64 chars. Only set when `play_mode = 'vr'` |
 | `created_at` | `timestamptz` | Insert time |
 
-**Check constraints:** `rating`, `os`, `proton_version` (regex), `ram` (regex), `gpu_vendor`, `source`, `confidence_score` range.
+**Check constraints:** `rating`, `os`, `proton_version` (regex), `ram` (regex), `gpu_vendor`, `source`, `confidence_score` range, `play_mode` (enum), `vr_runtime` (regex + length), `vr_device` (length).
+
+### Play mode (`play_mode`, `vr_runtime`, `vr_device`)
+
+> Migration: `supabase/migrations/20260814010000_add_play_mode_to_user_configs.sql`
+
+Play mode is a separate axis from `proton_version`. A game can support VR while the reporter played it flat, and a VR report must never be averaged with flatscreen ones: running well at 90Hz in stereo is a different claim.
+
+The plugin's Submit Report form picks the default from the game's own Steam store categories. Category 54 means VR only and defaults the form to VR. Categories 53 and 31 mean VR supported, and those default to flatscreen along with everything else, because a report filed from the Deck's own screen is almost always the flat one. The web form leaves the both-ways case blank instead, since a desktop reporter is as likely to have a headset attached as not.
+
+A flatscreen report writes explicit nulls into `vr_runtime` and `vr_device` rather than omitting them. An edit that switches VR back to Flatscreen has to clear the old values, and a PATCH that omits a key leaves the column untouched.
+
+Canonical vocabulary lives in `src/lib/vr.ts` (plugin) and `js/shared/vr.js` (web). The two lists must stay in step. The runtime list matches VRDB, the community VR-on-Linux database the web pipeline ingests, so their reports and ours line up on the same axes.
 
 **Unique constraint:** `(client_id, app_id)` — one report per browser per game.
 
