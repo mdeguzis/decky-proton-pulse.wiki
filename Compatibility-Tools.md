@@ -75,7 +75,9 @@ Configs and reports name versions the way releases are tagged (`GE-Proton11-11`,
 | Manage tab Reapply | No install; the switch fails and shows the "not set" toast |
 | Valve versions | Never installed by the plugin; Steam provides them |
 
-Steam may not recognise a tool installed during the current session until it restarts. The switch then doesn't take, the game goes back to its previous tool and the toast says so. Restart Steam and apply again.
+Choosing Install in the Configure tab dialog installs the version inside the dialog, with the same progress line as the Compatibility Tools tab, and only applies the config once the build exists. `install_proton_ge` just queues a background install, so applying right after queueing used to switch to a tool that wasn't there yet (`src/lib/compatInstallWait.ts` now waits for that run to finish).
+
+A tool installed in the current session can be applied straight away: on the October 2026 client, GE-Proton11-5 was installed and applied to a game 90 seconds later with no Steam restart, and Steam reported the new tool. Earlier notes said a restart was needed; that was never measured. If Steam ever does reject a fresh tool, the verified switch puts the game back on its previous tool and shows the toast.
 
 ## PROTON_VERSION does nothing
 
