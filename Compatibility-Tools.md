@@ -6,11 +6,11 @@ Issues: [#92](https://github.com/mdeguzis/decky-proton-pulse/issues/92) (applyin
 
 ## When Steam needs a restart
 
-Steam builds its list of compatibility tools when it starts and does not rescan \`compatibilitytools.d\` while running (measured on the October 2026 client, see [#137](https://github.com/mdeguzis/decky-proton-pulse/issues/137)):
+Steam builds its list of compatibility tools when it starts and does not rescan `compatibilitytools.d` while running (measured on the October 2026 client, see [#137](https://github.com/mdeguzis/decky-proton-pulse/issues/137)):
 
-- **A newly installed tool** (any version that wasn't on disk when Steam started) can't be selected until Steam restarts. \`SpecifyCompatTool\` with its name silently resets the game to the Steam default; the plugin's verified switch catches that, puts the previous tool back and shows a toast.
+- **A newly installed tool** (any version that wasn't on disk when Steam started) can't be selected until Steam restarts. `SpecifyCompatTool` with its name silently resets the game to the Steam default; the plugin's verified switch catches that, puts the previous tool back and shows a toast.
 - **A deleted tool** stays in Steam's list until the next restart, so a game can keep pointing at a build that is no longer on disk.
-- **The rolling Latest slots** (\`proton_ge_latest\`, \`proton_cachyos_latest\`) existed when Steam started, and an update only repoints the links inside them, so games on a slot are expected to pick up the new build without a restart. Not yet measured: confirm by updating GE Latest, then launching a game mapped to Proton-GE-Latest without restarting and checking the Proton log for the new build. The slot's display name in Steam's picker does need a restart to change (the #116 toast says so).
+- **The rolling Latest slots** (`proton_ge_latest`, `proton_cachyos_latest`) existed when Steam started, and an update only repoints the links inside them, so games on a slot are expected to pick up the new build without a restart. Not yet measured: confirm by updating GE Latest, then launching a game mapped to Proton-GE-Latest without restarting and checking the Proton log for the new build. The slot's display name in Steam's picker does need a restart to change (the #116 toast says so).
 
 ## Rolling Latest slots
 
