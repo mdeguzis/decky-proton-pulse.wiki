@@ -4,6 +4,8 @@ This page covers all APIs used by Proton Pulse: the JavaScript module API for `p
 
 ---
 
+Plugin backend calls for compatibility tools (install, usage, auto-trim, setting a game's tool) are listed in the code map on [[Compatibility Tools]].
+
 ## JS Modules
 
 ## js/shared/scoring.js

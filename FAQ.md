@@ -112,6 +112,20 @@ The store submission process requires a stable release with a clean build pipeli
 
 ---
 
+### How does the plugin pick the Proton version for a game?
+
+The same way the game's Properties > Compatibility page does. When you apply a config, the plugin tells Steam which compatibility tool to use, then checks that Steam actually switched. If Steam didn't, the game goes back to the tool it had and you get a toast saying so.
+
+Your launch options are left alone. Older versions wrote `PROTON_VERSION="..."` into them, but nothing in Steam or Proton reads that variable. It belongs to protontricks, where it picks which Proton install winetricks uses. The plugin no longer writes it and removes a leftover one the next time you apply a config. The details are on the [[Compatibility Tools]] page.
+
+---
+
+### What does auto-trim delete?
+
+Auto-trim is off unless you turn it on in Settings > Compatibility Tools. When it's on and Proton-GE-Latest or Proton-CachyOS-Latest updates, the plugin removes older versions of that tool that it installed itself through the Latest updates and that no game is set to use. The newest version, anything a game uses, Steam's default tool, and any version you installed yourself are always kept.
+
+---
+
 ### Does the plugin work with non-Steam games?
 
 Yes. Games added to Steam via Heroic, Lutris, Bottles, itch.io, and other launchers are resolved to their matching Steam store app ID so ProtonDB and Pulse data load correctly.

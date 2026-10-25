@@ -307,7 +307,6 @@ Use for complex forms and viewers (EditReportModal, ReportDetailModal, ConfigEdi
       padding: 0 !important; margin: 0 !important;
       max-width: 100vw !important; width: 100vw !important; max-height: 100vh !important;
     }
-    .pp-my-modal .ModalPosition { inset: 0 !important; }
   `}</style>
   <div style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 40px)', padding: '12px 16px 0' }}>
     <div style={{ flexShrink: 0 }}>{/* fixed header */}</div>
@@ -318,6 +317,15 @@ Use for complex forms and viewers (EditReportModal, ReportDetailModal, ConfigEdi
 ```
 
 CSS class names must be **unique per modal** -- class collisions break the fullscreen hack.
+
+There is no `.ModalPosition` element. Measured on a Deck over CEF (October 2026 client), Steam positions a `ModalRoot` with its own hashed-class wrapper at `inset: 40px 0 42px` in CSS pixels, which is exactly the top status bar and the bottom button bar. A rule targeting `.ModalPosition` silently does nothing. PREVIOUSLY BELIEVED: `.pp-my-modal .ModalPosition { inset: 0 }` made the modal fullscreen. It was copied into several modals and had no effect.
+
+Other measured facts for sizing:
+
+- The BPM viewport is 534 CSS px tall, which is 800 screen px. The Deck UI runs at 1.5x, so screenshots are in screen px and CSS is in CSS px.
+- The chain is: Steam wrapper (flex column, Steam owns its height) > `.DialogContent` (the visible box with the background and 2px border, it carries your `className`) > `.DialogContent_InnerWidth` (flex 1) > `form` (flex 1) > your content.
+- To fit between the bars on any display, let the box flex instead of doing `vh` math: `.pp-my-modal.DialogContent { flex: 1 1 auto; min-height: 0; height: auto; margin: 6px auto; }`, `min-height: 0` on `.DialogContent_InnerWidth` and its `form`, and `flex: 1; min-height: 0` on your content div. Keep the horizontal margins `auto` or the box loses its centring. The Compatibility Tools Info modal (`ToolDetailsModal`) uses this.
+- The wrapper clips. If you offset `.DialogContent` with a margin while sizing it from `vh`, the bottom border disappears unless the box is that much shorter.
 
 ### Standard (non-fullscreen) modal
 

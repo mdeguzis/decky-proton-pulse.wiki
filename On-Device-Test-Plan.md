@@ -122,10 +122,10 @@ Steam Library -> right-click game -> Properties -> General -> Launch Options.
 - [ ] Select a report card in the modal
 - [ ] Click "Apply ▶"
 - [ ] Success toast appears: "Launch options applied for [Game Name]"
-- [ ] Verify launch options were written:
+- [ ] Launch options are unchanged from what you noted before testing (Apply switches the tool, it does not rewrite launch options; see [[Compatibility Tools]], #92, #134)
   - Steam Library -> right-click game -> Properties -> General -> Launch Options
-  - Should contain `PROTON_VERSION="..."` and `%command%`
-- [ ] The written Proton version matches the selected report's `protonVersion` field shown on the card
+  - There is no `PROTON_VERSION="..."`. If an older build left one there, Apply removes it and keeps everything else
+- [ ] Properties -> Compatibility now shows the Proton version from the selected report card
 - [ ] Click "Clear" in the modal
 - [ ] Verify launch options are now empty
 - [ ] "Exit" after Clear leaves launch options empty (no unintended re-apply)
