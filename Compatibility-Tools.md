@@ -87,7 +87,7 @@ Choosing Install in the Configure tab dialog installs the version inside the dia
 
 Steam only knows the compatibility tools that existed when it started, so a tool installed while Steam is running can't be used until Steam restarts. Measured on the October 2026 client: GE-Proton11-10 was extracted into `compatibilitytools.d` with Steam already running, and `SpecifyCompatTool` with its name reset the game to the Steam default; the same call with `proton_11` worked. An earlier test that seemed to show no restart was needed used GE-Proton11-5, which had been on disk when Steam started, so Steam already knew it. Steam also keeps tools it knew at startup after they are deleted, so a game can keep pointing at a build that is gone until the next restart.
 
-When Steam rejects a fresh tool, the verified switch puts the game back on its previous tool and shows the toast. #137 tracks prompting for a Steam restart after every install.
+When Steam rejects a fresh tool, the verified switch puts the game back on its previous tool and shows the toast. Since d866cbc ([#137](https://github.com/mdeguzis/decky-proton-pulse/issues/137)) every fresh install, from the Configure dialog or the Compatibility Tools tab, ends with a "Restart Steam to use <tool>" prompt offering Restart Steam (`SteamClient.User.StartRestart`) or Close (`promptSteamRestartForTool` in `src/lib/steamRestartPrompt.ts`). The unattended startup auto-update does not prompt.
 
 ## PROTON_VERSION does nothing
 
