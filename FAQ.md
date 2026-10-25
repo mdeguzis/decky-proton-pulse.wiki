@@ -120,6 +120,14 @@ Your launch options are left alone. Older versions wrote `PROTON_VERSION="..."` 
 
 ---
 
+### Do I need to restart Steam after installing a Proton version?
+
+Yes. Steam only picks up compatibility tools when it starts, so a version you install while Steam is running can't be used until you restart Steam. If you apply a config that needs it before restarting, the plugin leaves the game on the tool it had and tells you the version wasn't set. Restart Steam and apply again. A Restart Steam prompt after installs is planned.
+
+Games set to Proton-GE-Latest or Proton-CachyOS-Latest are the exception we expect: Steam already knows those, and an update only changes which build they point to.
+
+---
+
 ### What does auto-trim delete?
 
 Auto-trim is off unless you turn it on in Settings > Compatibility Tools. When it's on and Proton-GE-Latest or Proton-CachyOS-Latest updates, the plugin removes older versions of that tool that it installed itself through the Latest updates and that no game is set to use. The newest version, anything a game uses, Steam's default tool, and any version you installed yourself are always kept.

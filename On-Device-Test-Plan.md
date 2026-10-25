@@ -126,6 +126,7 @@ Steam Library -> right-click game -> Properties -> General -> Launch Options.
   - Steam Library -> right-click game -> Properties -> General -> Launch Options
   - There is no `PROTON_VERSION="..."`. If an older build left one there, Apply removes it and keeps everything else
 - [ ] Properties -> Compatibility now shows the Proton version from the selected report card
+- [ ] If the report's version was installed during this test, Apply shows the "not set" toast and the game keeps its old tool until Steam is restarted; after restarting Steam, Apply sets it (see [[Compatibility Tools]], #137)
 - [ ] Click "Clear" in the modal
 - [ ] Verify launch options are now empty
 - [ ] "Exit" after Clear leaves launch options empty (no unintended re-apply)

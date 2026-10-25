@@ -4,6 +4,14 @@ How the plugin installs Proton builds, keeps the rolling Latest slots pointed at
 
 Issues: [#92](https://github.com/mdeguzis/decky-proton-pulse/issues/92) (applying a tool to a game), [#116](https://github.com/mdeguzis/decky-proton-pulse/issues/116) (rolling slots), [#133](https://github.com/mdeguzis/decky-proton-pulse/issues/133) (usage counts and auto-trim), [#134](https://github.com/mdeguzis/decky-proton-pulse/issues/134) (launch options wiped on apply), [#135](https://github.com/mdeguzis/decky-proton-pulse/issues/135) and [proton-pulse-web#564](https://github.com/mdeguzis/proton-pulse-web/issues/564) (switch support data).
 
+## When Steam needs a restart
+
+Steam builds its list of compatibility tools when it starts and does not rescan \`compatibilitytools.d\` while running (measured on the October 2026 client, see [#137](https://github.com/mdeguzis/decky-proton-pulse/issues/137)):
+
+- **A newly installed tool** (any version that wasn't on disk when Steam started) can't be selected until Steam restarts. \`SpecifyCompatTool\` with its name silently resets the game to the Steam default; the plugin's verified switch catches that, puts the previous tool back and shows a toast.
+- **A deleted tool** stays in Steam's list until the next restart, so a game can keep pointing at a build that is no longer on disk.
+- **The rolling Latest slots** (\`proton_ge_latest\`, \`proton_cachyos_latest\`) existed when Steam started, and an update only repoints the links inside them, so games on a slot are expected to pick up the new build without a restart. Not yet measured: confirm by updating GE Latest, then launching a game mapped to Proton-GE-Latest without restarting and checking the Proton log for the new build. The slot's display name in Steam's picker does need a restart to change (the #116 toast says so).
+
 ## Rolling Latest slots
 
 `Proton-GE-Latest` and `Proton-CachyOS-Latest` are small directories in `compatibilitytools.d`, about 64K each. Each one holds its own `compatibilitytool.vdf` (internal names `proton_ge_latest` and `proton_cachyos_latest`), a `.proton-pulse-managed` marker with the path of the build it points at, and one symlink per top-level entry of that build. Games mapped to the slot run whatever build it points at, the same way Proton Experimental works, so a game never has to be moved to a new version by hand.
