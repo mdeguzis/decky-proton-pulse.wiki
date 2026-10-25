@@ -77,7 +77,9 @@ Configs and reports name versions the way releases are tagged (`GE-Proton11-11`,
 
 Choosing Install in the Configure tab dialog installs the version inside the dialog, with the same progress line as the Compatibility Tools tab, and only applies the config once the build exists. `install_proton_ge` just queues a background install, so applying right after queueing used to switch to a tool that wasn't there yet (`src/lib/compatInstallWait.ts` now waits for that run to finish).
 
-A tool installed in the current session can be applied straight away: on the October 2026 client, GE-Proton11-5 was installed and applied to a game 90 seconds later with no Steam restart, and Steam reported the new tool. Earlier notes said a restart was needed; that was never measured. If Steam ever does reject a fresh tool, the verified switch puts the game back on its previous tool and shows the toast.
+Steam only knows the compatibility tools that existed when it started, so a tool installed while Steam is running can't be used until Steam restarts. Measured on the October 2026 client: GE-Proton11-10 was extracted into `compatibilitytools.d` with Steam already running, and `SpecifyCompatTool` with its name reset the game to the Steam default; the same call with `proton_11` worked. An earlier test that seemed to show no restart was needed used GE-Proton11-5, which had been on disk when Steam started, so Steam already knew it. Steam also keeps tools it knew at startup after they are deleted, so a game can keep pointing at a build that is gone until the next restart.
+
+When Steam rejects a fresh tool, the verified switch puts the game back on its previous tool and shows the toast. #137 tracks prompting for a Steam restart after every install.
 
 ## PROTON_VERSION does nothing
 
