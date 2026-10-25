@@ -62,6 +62,21 @@ The only way to choose a game's tool is `SteamClient.Apps.SpecifyCompatTool(appI
 - `SpecifyCompatTool` returns nothing. The new tool shows up in `RegisterForAppDetails` as `strCompatToolName` / `strCompatToolDisplayName` within about 1.5 seconds.
 - A name Steam doesn't know does not throw. Steam quietly resets the game to the Steam default. So `src/lib/compatToolSelect.ts` reads the tool back after every switch, and if Steam didn't take it, puts the previous tool back and shows a toast.
 
+### Matching a config's version to an installed tool
+
+Configs and reports name versions the way releases are tagged (`GE-Proton11-11`, `Proton 11.0-2`, or a bare `11.0-2` for Valve stable on ProtonDB). Steam knows the installed tools by other names: newer GE builds as `GE-Proton11-11-x86_64` (internal and display name), Valve builds by short names such as `proton_11`. `matchCompatToolWithRule` in `src/lib/compatToolSelect.ts` tries, in order: exact internal name, exact display name, both with spaces, dashes and underscores ignored, the same ignoring a CPU-target suffix (`-x86_64`, `-x86_64_v3`, `-aarch64`), then a Valve stable version mapped to Valve's short name (Steam keeps one build per Valve major version). Nothing looser. The rule that matched is logged as `matchRule`.
+
+### When the version isn't installed
+
+| Apply from | What happens |
+|---|---|
+| Configure tab (a report) | GE-Proton versions: a dialog offers install, closest installed, latest installed, or pick |
+| Config Editor version dropdown | A not-installed GE-Proton version installs straight away; CachyOS is only logged for now |
+| Manage tab Reapply | No install; the switch fails and shows the "not set" toast |
+| Valve versions | Never installed by the plugin; Steam provides them |
+
+Steam may not recognise a tool installed during the current session until it restarts. The switch then doesn't take, the game goes back to its previous tool and the toast says so. Restart Steam and apply again.
+
 ## PROTON_VERSION does nothing
 
 Older versions of the plugin wrote `PROTON_VERSION="GE-Proton10-1" %command%` into launch options as if it selected the tool. Nothing in Steam's launch path reads it:
