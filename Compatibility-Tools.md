@@ -107,7 +107,7 @@ The practical damage: a config built for GE-Proton was applied while Steam kept 
 
 - Applying a report's Proton version from the Configure tab only switches the tool. It touches launch options only to drop a leftover `PROTON_VERSION`. Before #134 it replaced the game's whole launch options with `PROTON_VERSION="..." %command%`.
 - Non-Steam shortcuts are written with `SetShortcutLaunchOptions` and read from `strShortcutLaunchOptions`; Steam games use `SetAppLaunchOptions` and `strLaunchOptions` (`setSteamLaunchOptions` in `src/lib/steamApps.ts`). The current client fills both fields for a shortcut, but the shortcut field is the one the shortcut setter writes.
-- Known gap: deleting a profile in Manage Configurations still clears the game's launch options completely (tracked in #134).
+- Deleting a profile in Manage Configurations clears the game's launch options only when they are exactly what that profile applied, and never deletes the published report (bd65ac1, #118, #134; `src/lib/configDelete.ts`).
 
 ## Which switches each Proton build reads
 

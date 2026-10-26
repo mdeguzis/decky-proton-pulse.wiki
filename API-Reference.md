@@ -1356,7 +1356,7 @@ DELETE /user_configs
   ?client_id=eq.{clientId}&app_id=eq.{appId}
 Headers: x-client-id: {clientId}
 ```
-Used by: `app.js` delete-report-btn, `src/lib/userConfigs.ts → deleteMyReport()`
+Used by: `app.js` delete-report-btn, `src/lib/userConfigs.ts → deleteMyReport()`. Not called when a plugin profile is deleted: since bd65ac1 (#118) the Manage Configurations delete keeps the published report
 
 ---
 
