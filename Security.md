@@ -21,7 +21,7 @@ The plugin's cloud sync + submit paths flow through the same Supabase backend th
 - **npm audit** gate on high / critical in `.github/workflows/security-scan.yml`.
 - **SBOM** generation + **Grype** vulnerability scan (planned, [proton-pulse-web#317](https://github.com/mdeguzis/proton-pulse-web/issues/317)).
 - **Supabase Row-Level Security** so a user can only read and modify their own rows in `user_configs`, `user_proton_configs`, `user_systems`.
-- **RLS regression test suite** (planned, [proton-pulse-web#318](https://github.com/mdeguzis/proton-pulse-web/issues/318)).
+- **RLS regression test suite** (`tests/rlsRegression.test.js` in the web repo). Since 2026-10-29 it also checks that nobody but the owner can edit a report. Flagging goes through the `submit_flag` RPC instead of writing the report row. See [Report writes and flagging](https://github.com/mdeguzis/proton-pulse-web/wiki/Security-Guardrails#report-writes-and-flagging-rls-2026-10-29).
 - **VirusTotal** attachment scanner on issue and PR comments.
 - **Content moderation** on user-submitted free-text via OpenAI's moderation API.
 - **Per-IP rate limits** on public edge functions.
